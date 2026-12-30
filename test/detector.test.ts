@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { Detector, poissonAtLeast } from "../server/detector.ts";
+import { Detector, poissonAtLeast } from "../core/detector.ts";
 import type { Station } from "../shared/types.ts";
 
 const T = Date.UTC(2026, 11, 30);

@@ -23,6 +23,12 @@ Then open http://localhost:4310.
 
 `PORT` and `HOST` change where the server listens. By default only your own computer can reach it.
 
+## Online version
+
+Every push to `main` publishes the page to https://bam0207.github.io/Tremor/ (`.github/workflows/pages.yml`). This needs **Settings > Pages > Source** set to **GitHub Actions**.
+
+GitHub Pages can't run a server, so there the browser reads the feeds itself. It shows agency reports, tsunami notices and confirmed home-sensor detections. Second-by-second sensor movement and "possible shaking" need the server, because GeoShake's live stream can't be read from other websites. Once the server is hosted somewhere, set the repository variable `TREMOR_SERVER` to its address and the page will use it.
+
 ## How it works
 
 One server holds a single connection to each feed and passes updates to every open browser.
@@ -34,9 +40,10 @@ One server holds a single connection to each feed and passes updates to every op
 | [USGS](https://earthquake.usgs.gov/) | Checked every 30 s | Agency reports, strongest in the US |
 | [US National Weather Service](https://www.weather.gov/documentation/services-web-api) | Checked every 60 s | Tsunami notices |
 
-- `server/feeds.ts` connects to the feeds. Add a new source here.
-- `server/quakes.ts` joins reports of the same quake.
-- `server/detector.ts` finds "possible shaking": three or more neighbouring sensors triggering within wave-travel time, allowing for how often each one is bumped.
+- `core/engine.ts` ties the parts below together, on the server or in the browser.
+- `core/feeds.ts` connects to the feeds. Add a new source here.
+- `core/quakes.ts` joins reports of the same quake.
+- `core/detector.ts` finds "possible shaking": three or more neighbouring sensors triggering within wave-travel time, allowing for how often each one is bumped.
 - `shared/notify.ts` decides who gets alerted. It runs in the browser, so locations never reach the server.
 - `web/` is the page. `scripts/faults.py` prepares the fault layer in QGIS.
 

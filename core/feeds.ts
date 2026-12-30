@@ -74,6 +74,22 @@ export function parseGeoshake(e: any, receivedMs: number | null): Report[] {
   return out;
 }
 
+/** The same detection from GeoShake's open catalogue, which any website may read. */
+export function parseGeoshakeOpen(f: any, receivedMs: number | null): { report: Report; deleted: boolean } | null {
+  const p = f?.properties;
+  if (!str(p?.code)) return null;
+  const [lon, lat] = f.geometry?.coordinates ?? [];
+  const [report] = parseGeoshake({ event_id: Number(p.code), originMs: p.time, lat, lon, nStations: p.nst }, receivedMs);
+  return report ? { report: { ...report, place: str(p.place) }, deleted: p.status === "deleted" } : null;
+}
+
+/** One line of the FDSN station list. It has no health data, so listed stations count as online. */
+export function parseStationLine(line: string): Station | null {
+  const [, code, lat, lon, , site, , end] = line.split("|").map((c) => c.trim());
+  if (line.startsWith("#") || !code || !lat || !lon || end) return null;
+  return { dev: site || code, lat: Number(lat), lon: Number(lon), online: true, trusted: true };
+}
+
 export function parseStation(s: any, now: number): Station | null {
   if (!str(s?.dev) || num(s.lat) === null || num(s.lon) === null) return null;
   return { dev: s.dev, lat: s.lat, lon: s.lon, online: now - (num(s.lastHealthMs) ?? 0) < 10 * 60_000, trusted: !s.alertStatus };
@@ -243,5 +259,24 @@ export function startGeoshake(h: FeedHandlers): void {
     const start = new Date(Date.now() - WINDOW_MS).toISOString().slice(0, 19);
     const feed = await getJson(`${GEOSHAKE}/fdsnws/event/1/query?format=geojson&includedeleted=only&starttime=${start}`);
     for (const f of feed.features) if (f.properties?.status === "deleted") h.retract("geoshake", String(f.properties.code));
+  });
+}
+
+/** For pages without a server: confirmed detections and station positions, but no per-second movement. */
+export function startGeoshakeOpen(h: FeedHandlers): void {
+  void poll("Home sensors", 30_000, h, async (live) => {
+    const start = new Date(Date.now() - WINDOW_MS).toISOString().slice(0, 19);
+    const feed = await getJson(`${GEOSHAKE}/fdsnws/event/1/query?format=geojson&includedeleted=true&starttime=${start}`);
+    for (const f of feed.features) {
+      const parsed = parseGeoshakeOpen(f, live ? Date.now() : null);
+      if (parsed?.deleted) h.retract("geoshake", parsed.report.id);
+      else if (parsed) h.report(parsed.report);
+      else if (f.properties?.status === "deleted") h.retract("geoshake", String(f.properties.code));
+    }
+  });
+  void poll("Home sensors: stations", 600_000, { ...h, status: () => {} }, async () => {
+    const res = await fetch(`${GEOSHAKE}/fdsnws/station/1/query?network=GW&level=station&format=text`, { signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) throw new Error(`station list answered ${res.status}`);
+    h.stations((await res.text()).split("\n").map(parseStationLine).filter((s) => s !== null));
   });
 }

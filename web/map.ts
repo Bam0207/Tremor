@@ -13,6 +13,9 @@ const point = (lon: number, lat: number, properties: GeoJSON.GeoJsonProperties):
   type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties,
 });
 
+const RECENT_MS = 10 * 60_000;
+const FAULTS = new URL("faults.geojson", document.baseURI).href;
+
 const CREDITS = [
   'Sensors: <a href="https://geoshake.org/open-data">GeoShake</a> CC BY 4.0',
   '<a href="https://www.seismicportal.eu/">EMSC</a> CC BY 4.0',
@@ -54,21 +57,30 @@ export class LiveMap {
     }
   }
 
-  private style = () => `https://tiles.openfreemap.org/styles/${dark.matches ? "dark" : "positron"}`;
+  private style = () => `https://tiles.openfreemap.org/styles/${dark.matches ? "dark" : "liberty"}`;
 
   private addLayers(): void {
     const { gl } = this;
     if (dark.matches) {
-      // The stock dark style barely separates land from sea.
-      gl.setPaintProperty("background", "background-color", "#26313d");
-      for (const l of gl.getStyle().layers) if (l.type === "fill" && "source-layer" in l && l["source-layer"] === "water") gl.setPaintProperty(l.id, "fill-color", "#121a22");
+      // The stock dark style is nearly black everywhere. Give land, forest and sea their own colours.
+      gl.setPaintProperty("background", "background-color", "#2b3a3d");
+      const tint: Record<string, string> = { water: "#123a56", landcover_wood: "#2c4f3e", landuse_park: "#2f5642", landcover_glacier: "#6d8792", landcover_ice_shelf: "#6d8792" };
+      for (const [id, colour] of Object.entries(tint)) if (gl.getLayer(id)) gl.setPaintProperty(id, "fill-color", colour);
+    } else {
+      // Stronger relief shading and warmer land than the stock style.
+      gl.setPaintProperty("background", "background-color", "#efe9d2");
+      if (gl.getLayer("natural_earth")) {
+        gl.setLayerZoomRange("natural_earth", 0, 10);
+        gl.setPaintProperty("natural_earth", "raster-opacity", ["interpolate", ["linear"], ["zoom"], 0, 0.95, 6, 0.6, 9, 0.1]);
+        gl.setPaintProperty("natural_earth", "raster-saturation", 0.45);
+      }
+      if (gl.getLayer("water")) gl.setPaintProperty("water", "fill-color", "#8cc5de");
     }
     document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
     const pga: ExpressionSpecification = ["coalesce", ["feature-state", "pga"], 0];
     const flash: ExpressionSpecification = ["boolean", ["feature-state", "flash"], false];
-    const levelColour: ExpressionSpecification = ["match", ["get", "level"], "official", css("--official"), "network", css("--network"), css("--quiet")];
 
-    gl.addSource("faults", { type: "geojson", data: this.visible.faults ? "/faults.geojson" : collection() });
+    gl.addSource("faults", { type: "geojson", data: this.visible.faults ? FAULTS : collection() });
     gl.addLayer({ id: "faults", type: "line", source: "faults", paint: { "line-color": css("--possible"), "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 10, 1.6] } });
 
     gl.addSource("stations", { type: "geojson", data: this.data.stations!, promoteId: "dev" });
@@ -81,8 +93,8 @@ export class LiveMap {
           1, ["interpolate", ["linear"], pga, 0.02, 2, 0.8, 7],
           9, ["interpolate", ["linear"], pga, 0.02, 6, 0.8, 22]],
         "circle-opacity": ["case", ["get", "online"], 0.85, 0.2],
-        "circle-stroke-color": css("--network"),
-        "circle-stroke-width": ["case", flash, 3, 0],
+        "circle-stroke-color": ["case", flash, css("--network"), css("--halo")],
+        "circle-stroke-width": ["case", flash, 3, 1],
         "circle-radius-transition": { duration: 600 },
       },
     });
@@ -90,15 +102,48 @@ export class LiveMap {
     gl.addSource("shaking", { type: "geojson", data: this.data.shaking! });
     gl.addLayer({ id: "shaking", type: "circle", source: "shaking", paint: { "circle-radius": 26, "circle-color": css("--possible"), "circle-opacity": 0.18, "circle-stroke-color": css("--possible"), "circle-stroke-width": 2 } });
 
+    this.addMarkers();
     gl.addSource("quakes", { type: "geojson", data: this.data.quakes! });
     gl.addLayer({
-      id: "quakes", type: "circle", source: "quakes", layout: { "circle-sort-key": ["-", 0, ["get", "size"]] },
-      paint: {
-        "circle-radius": ["interpolate", ["exponential", 1.7], ["get", "size"], 1, 5, 4, 12, 8, 44],
-        "circle-color": levelColour, "circle-opacity": ["*", 0.6, ["get", "fresh"]],
-        "circle-stroke-color": levelColour, "circle-stroke-width": ["case", ["get", "selected"], 4, 1.5], "circle-stroke-opacity": ["get", "fresh"],
-      },
+      id: "quakes", type: "symbol", source: "quakes",
+      layout: { "icon-image": ["get", "icon"], "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "originMs"] },
+      paint: { "icon-opacity": ["get", "fresh"] },
     });
+  }
+
+  /** Number and circle are one picture, so where quakes overlap the newest stays readable. */
+  private addMarkers(): void {
+    for (const f of this.data.quakes!.features) {
+      const { icon, level, label, size, selected, recent } = f.properties!;
+      if (this.gl.hasImage(icon)) continue;
+      const radius = 11 + 35 * ((1.6 ** Math.max(0, size - 1) - 1) / (1.6 ** 7 - 1));
+      const ring = recent ? 6 : 0;
+      const half = Math.ceil(radius + ring + 3);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = half * 4; // drawn at 2x for sharp screens
+      const c = canvas.getContext("2d")!;
+      c.scale(2, 2);
+      const disc = (r: number, fill: string) => {
+        c.fillStyle = fill;
+        c.beginPath();
+        c.arc(half, half, r, 0, Math.PI * 2);
+        c.fill();
+      };
+      const colour = css(level === "official" ? "--official" : level === "network" ? "--network" : "--quiet");
+      if (ring) {
+        c.globalAlpha = 0.35;
+        disc(radius + ring, colour);
+        c.globalAlpha = 1;
+      }
+      disc(radius + (selected ? 3 : 1.5), css(selected ? "--ink" : "--halo"));
+      disc(radius, colour);
+      c.fillStyle = css("--on-marker");
+      c.font = `700 ${Math.round(6 + radius * 0.5)}px "Avenir Next", "Segoe UI", system-ui, sans-serif`;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(label, half, half + 0.5);
+      this.gl.addImage(icon, c.getImageData(0, 0, canvas.width, canvas.height), { pixelRatio: 2 });
+    }
   }
 
   private set(name: string, features: GeoJSON.Feature[]): void {
@@ -107,11 +152,21 @@ export class LiveMap {
   }
 
   setQuakes(quakes: Quake[], selected: string | null, now: number, windowMs: number): void {
-    this.set("quakes", quakes.map((q) => {
+    const features = quakes.map((q) => {
       const r = bestReport(q);
-      const fresh = Math.max(0.45, 1 - (now - r.originMs) / windowMs);
-      return point(r.lon, r.lat, { id: q.id, level: levelOf(q), size: r.mag ?? 3, fresh, selected: q.id === selected });
-    }));
+      const fresh = Math.max(0.75, 1 - (now - r.originMs) / windowMs);
+      const level = levelOf(q);
+      const label = r.mag === null ? "?" : r.mag.toFixed(1);
+      const recent = now - r.originMs < RECENT_MS;
+      const isSelected = q.id === selected;
+      return point(r.lon, r.lat, {
+        id: q.id, level, label, size: Math.min(9, r.mag ?? 3), selected: isSelected, recent, fresh, originMs: r.originMs,
+        icon: ["quake", level, label, isSelected, recent].join("|"),
+      });
+    });
+    this.data.quakes = collection(features);
+    if (this.gl.getSource("quakes")) this.addMarkers(); // otherwise the style is still loading and will do it
+    this.set("quakes", features);
   }
 
   setShaking(list: Shaking[]): void {
@@ -138,7 +193,7 @@ export class LiveMap {
 
   show(name: "stations" | "faults", on: boolean): void {
     this.visible[name] = on;
-    if (name === "faults") this.gl.getSource<GeoJSONSource>("faults")?.setData(on ? "/faults.geojson" : collection());
+    if (name === "faults") this.gl.getSource<GeoJSONSource>("faults")?.setData(on ? FAULTS : collection());
     else if (this.gl.getLayer(name)) this.gl.setLayoutProperty(name, "visibility", on ? "visible" : "none");
   }
 

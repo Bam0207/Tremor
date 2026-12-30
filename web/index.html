@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Earthquakes as they happen, from home sensors and official agencies." />
     <title>Tremor</title>
-    <link rel="icon" href="/icon.svg" />
+    <link rel="icon" href="./icon.svg" />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
@@ -17,10 +17,11 @@
       <p id="summary" role="status">Connecting…</p>
     </header>
 
-    <div id="tools">
+    <nav id="tools" aria-label="Tools">
       <button class="panel" id="layers-button" aria-expanded="false" aria-controls="layers">Map key</button>
       <button class="panel" id="alerts-button" aria-expanded="false" aria-controls="alerts">Alerts off</button>
-    </div>
+      <a class="panel" href="./about.html">About</a>
+    </nav>
 
     <section class="panel sheet" id="layers" hidden aria-label="Map key">
       <ul class="key">
@@ -28,9 +29,14 @@
         <li><i class="dot network"></i>Home sensors only, not yet confirmed</li>
         <li><i class="dot possible"></i>Possible shaking, several sensors</li>
       </ul>
-      <p class="label">Home sensor movement</p>
-      <div class="ramp" aria-hidden="true"></div>
-      <div class="ramp-labels"><span>Still</span><span>Strong</span></div>
+      <p class="label">Magnitude</p>
+      <div class="sizes"><i style="--d: 26px">2.0</i><i style="--d: 36px">4.0</i><i style="--d: 58px">6.0</i></div>
+      <p class="note">A question mark means home sensors found it and no agency has measured it yet. A soft ring marks the last 10 minutes.</p>
+      <div id="movement-key">
+        <p class="label">Home sensor movement</p>
+        <div class="ramp" aria-hidden="true"></div>
+        <div class="ramp-labels"><span>Still</span><span>Strong</span></div>
+      </div>
       <label class="check"><input type="checkbox" id="show-sensors" checked /> Home sensors</label>
       <label class="check"><input type="checkbox" id="show-faults" /> Mapped active faults</label>
       <p class="label">Feeds</p>

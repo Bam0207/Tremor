@@ -1,7 +1,12 @@
+import { Engine } from "../core/engine.ts";
 import { alertForQuake, alertForShaking, type Alert, type AlertSettings } from "../shared/notify.ts";
 import { bestReport, distanceKm, isOfficial, levelOf, sensorReport } from "../shared/quake.ts";
 import type { FeedStatus, LiveMessage, Notice, Quake, Report, Shaking, State, Station } from "../shared/types.ts";
 import { LiveMap } from "./map.ts";
+
+/** Where the Tremor server is: "" for this same site, a URL, or "none" to read the feeds from the browser. */
+const SERVER: string = import.meta.env.VITE_SERVER ?? "";
+const SERVERLESS = SERVER === "none";
 
 const WINDOW_MS = 60 * 60_000;
 const SHAKING_MS = 5 * 60_000;
@@ -89,7 +94,7 @@ function drawMap(): void {
 function drawSummary(): void {
   const live = [...stations.values()].filter((s) => s.online).length;
   $("summary").textContent = online
-    ? `${quakes.size} ${quakes.size === 1 ? "quake" : "quakes"} this hour, ${live} sensors live`
+    ? `${quakes.size} ${quakes.size === 1 ? "quake" : "quakes"} this hour, ${live} home sensors${SERVERLESS ? "" : " live"}`
     : "Connection lost. Reconnecting…";
 }
 
@@ -181,6 +186,7 @@ function quakeDetail(q: Quake): Node[] {
 
 function stationDetail(s: Station): Node[] {
   const values = traces.get(s.dev) ?? [];
+  if (SERVERLESS) return [el("p", "sub", "Second-by-second movement isn't available in this online version. Quakes this sensor helps confirm still appear on the map. Location is approximate.")];
   if (!s.online) return [el("p", "sub", "This sensor is offline.")];
   if (values.length < 2) return [el("p", "sub", "Waiting for readings…")];
   const top = Math.max(0.03, ...values);
@@ -367,10 +373,7 @@ function setStations(list: Station[]): void {
 }
 
 let loadedOnce = false;
-async function loadState(): Promise<void> {
-  const res = await fetch("/api/state");
-  if (!res.ok) throw new Error(`state answered ${res.status}`);
-  const state: State = await res.json();
+function applyState(state: State): void {
   quakes.clear();
   for (const q of state.quakes) quakes.set(q.id, q);
   ({ shaking, feeds, notices } = state);
@@ -379,6 +382,12 @@ async function loadState(): Promise<void> {
   drawAll();
   if (loadedOnce) state.quakes.forEach(considerQuake); // catch up after a dropped connection
   loadedOnce = true;
+}
+
+async function loadState(): Promise<void> {
+  const res = await fetch(`${SERVER}/api/state`);
+  if (!res.ok) throw new Error(`state answered ${res.status}`);
+  applyState(await res.json());
 }
 
 function receive(m: LiveMessage): void {
@@ -397,7 +406,8 @@ function receive(m: LiveMessage): void {
       return map.flash(m.dev);
     case "quake":
       quakes.set(m.quake.id, m.quake);
-      considerQuake(m.quake);
+      // Quakes found at startup are old news. Only alert on what arrives while watching.
+      if (m.quake.reports.some((r) => r.receivedMs !== null)) considerQuake(m.quake);
       break;
     case "quake-removed":
       quakes.delete(m.id);
@@ -425,16 +435,21 @@ function receive(m: LiveMessage): void {
   drawMap();
 }
 
-const live = new EventSource("/api/live");
-live.onopen = () => void loadState().catch(() => {
-  online = false;
-  drawSummary();
-});
-live.onmessage = (e) => receive(JSON.parse(e.data));
-live.onerror = () => {
-  online = false;
-  drawSummary();
-};
+if (SERVERLESS) {
+  const engine = new Engine(receive);
+  applyState(engine.state());
+  engine.start({ sensorStream: false });
+  $("movement-key").hidden = true;
+} else {
+  const live = new EventSource(`${SERVER}/api/live`);
+  const lost = () => {
+    online = false;
+    drawSummary();
+  };
+  live.onopen = () => void loadState().catch(lost);
+  live.onmessage = (e) => receive(JSON.parse(e.data));
+  live.onerror = lost;
+}
 
 setInterval(() => {
   drawList();

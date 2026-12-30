@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseEmsc, parseGeoshake, parseUsgs } from "../server/feeds.ts";
-import { Quakes, WINDOW_MS } from "../server/quakes.ts";
+import { parseEmsc, parseGeoshake, parseGeoshakeOpen, parseStationLine, parseUsgs } from "../core/feeds.ts";
+import { Quakes, WINDOW_MS } from "../core/quakes.ts";
 import { bestReport, levelOf } from "../shared/quake.ts";
 import type { Quake, Report } from "../shared/types.ts";
 
@@ -89,4 +89,12 @@ test("a quake already listed at startup never gains a made-up arrival time", () 
   quakes.add(report({ receivedMs: T + 630_000 }), T + 630_000);
   assert.equal(quakes.list()[0]!.reports[0]!.receivedMs, null);
   assert.equal(changed.length, 1);
+});
+
+test("open catalogue: detections, withdrawals and closed stations", () => {
+  const f = { properties: { code: "86", time: T, nst: 6, status: "automatic", place: "62 km SSE of Santiago" }, geometry: { coordinates: [-80.7, 7.6] } };
+  assert.deepEqual([parseGeoshakeOpen(f, T)?.report.id, parseGeoshakeOpen(f, T)?.report.stations, parseGeoshakeOpen(f, T)?.deleted], ["86", 6, false]);
+  assert.equal(parseGeoshakeOpen({ ...f, properties: { ...f.properties, status: "deleted" } }, T)?.deleted, true);
+  assert.equal(parseStationLine("GW | G26T2 | 18.45 | -66.34 | 10 | GEO-26T2X | 2026-09-11T22:05:34Z | ")?.dev, "GEO-26T2X");
+  assert.equal(parseStationLine("GW | G27XS | 36.2 | 43.9 | 0 | GEO-27XSY | 2026-09-09T00:00:00Z | 2026-11-13T00:00:00Z"), null);
 });
