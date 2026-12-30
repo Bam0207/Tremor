@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "tremor", "runtimeExecutable": "/opt/homebrew/bin/npm", "runtimeArgs": ["start"], "port": 4310 }
+  ]
+}

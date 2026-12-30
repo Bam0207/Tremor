@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Earthquakes as they happen, from home sensors and official agencies." />
+    <title>Tremor</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="map" aria-label="Live earthquake map"></main>
+
+    <header class="panel" id="masthead">
+      <h1>Tremor</h1>
+      <p id="summary" role="status">Connecting…</p>
+    </header>
+
+    <div id="tools">
+      <button class="panel" id="layers-button" aria-expanded="false" aria-controls="layers">Map key</button>
+      <button class="panel" id="alerts-button" aria-expanded="false" aria-controls="alerts">Alerts off</button>
+    </div>
+
+    <section class="panel sheet" id="layers" hidden aria-label="Map key">
+      <ul class="key">
+        <li><i class="dot official"></i>Reported by an agency</li>
+        <li><i class="dot network"></i>Home sensors only, not yet confirmed</li>
+        <li><i class="dot possible"></i>Possible shaking, several sensors</li>
+      </ul>
+      <p class="label">Home sensor movement</p>
+      <div class="ramp" aria-hidden="true"></div>
+      <div class="ramp-labels"><span>Still</span><span>Strong</span></div>
+      <label class="check"><input type="checkbox" id="show-sensors" checked /> Home sensors</label>
+      <label class="check"><input type="checkbox" id="show-faults" /> Mapped active faults</label>
+      <p class="label">Feeds</p>
+      <ul id="feeds" class="key"></ul>
+    </section>
+
+    <form class="panel sheet" id="alerts" hidden aria-label="Alerts">
+      <label class="check"><input type="checkbox" id="alert-enabled" /> Notify me about nearby quakes</label>
+      <p id="alert-place"></p>
+      <div class="row">
+        <button type="button" id="locate">Use my location</button>
+        <button type="button" id="use-center">Use map center</button>
+      </div>
+      <label class="field">Within
+        <select id="alert-radius">
+          <option value="50">50 km</option><option value="100">100 km</option><option value="200">200 km</option><option value="500">500 km</option>
+        </select>
+      </label>
+      <label class="field">Agency reports from
+        <select id="alert-mag">
+          <option value="1">M 1</option><option value="2.5">M 2.5</option><option value="3.5">M 3.5</option><option value="4.5">M 4.5</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="alert-possible" /> Include possible shaking (earlier, less certain)</label>
+      <button type="button" id="alert-test">Send a test</button>
+      <p class="note" id="alert-note">Alerts work while Tremor is open in a tab. Your location stays in this browser.</p>
+    </form>
+
+    <section class="panel" id="side" aria-label="Quakes in the past hour">
+      <div id="notices"></div>
+      <div id="detail" hidden></div>
+      <ol id="list"></ol>
+    </section>
+
+    <footer>Experimental. Not a safety warning system.</footer>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
