@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="How earthquake sensors went from bronze dragons to chips in our homes." />
+    <title>History of earthquake sensors | Tremor</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./history.css" />
+    <script type="module" src="./history.ts"></script>
+  </head>
+  <body class="history">
+    <header class="hero">
+      <nav aria-label="Pages"><a href="./index.html#map">Map</a><a href="./history.html" aria-current="page">History</a><a href="./about.html">About</a></nav>
+      <h1>How we learned to feel the Earth move</h1>
+      <p>Nearly 1,900 years of earthquake sensors, from bronze dragons to a chip in your pocket.</p>
+    </header>
+
+    <main>
+      <section class="lab" aria-labelledby="lab-title">
+        <h2 id="lab-title" class="display">Try one yourself</h2>
+        <p>Every seismograph faces the same puzzle: how do you measure the ground when you are standing on it? The answer is a weight that would rather stay still. Drag the drawing to shake the ground, or set off a quake.</p>
+        <canvas id="sim" role="img" aria-label="A weight on a spring draws a line on moving paper as the ground shakes"></canvas>
+        <div class="controls">
+          <button id="quake">Set off a quake</button>
+          <fieldset>
+            <legend>Instrument</legend>
+            <label><input type="radio" name="tool" value="early" checked /><span>1880s</span></label>
+            <label><input type="radio" name="tool" value="damped" /><span>1920s</span></label>
+            <label><input type="radio" name="tool" value="chip" /><span>Today</span></label>
+          </fieldset>
+        </div>
+        <p id="tool-note" aria-live="polite"></p>
+      </section>
+
+      <nav class="years" aria-label="Timeline"><a href="#y132">132</a><a href="#y1850s">1850s</a><a href="#y1880s">1880s</a><a href="#y1889">1889</a><a href="#y1898">1898</a><a href="#y1935">1935</a><a href="#y1960s">1960s</a><a href="#y1969">1969</a><a href="#y1980s">1980s</a><a href="#y2008">2008</a><a href="#ynow">Now</a></nav>
+
+      <ol class="timeline">
+        <li class="spine" aria-hidden="true"><svg preserveAspectRatio="none"><path class="ghost" /><path class="ink" pathLength="1" /></svg></li>
+        <li class="moment" id="y132">
+          <div class="text">
+            <p class="year display">132</p>
+            <h2>A bronze vessel that pointed to earthquakes</h2>
+            <p>In the year 132, the scholar Zhang Heng presented a large bronze vessel to the Han court in China. Eight dragons held balls around its sides. When a distant quake shook it, one ball was meant to drop into the mouth of a toad below, showing which direction the shaking came from.</p><p>No original survives. Researchers still debate how it worked, and whether it worked as described.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/zhang.jpg" alt="Engraving of a domed vessel ringed with dragon heads, with toads waiting below" width="921" height="1100" loading="lazy" /></button>
+            <figcaption>A drawing of the idea, published in 1886. <small>Image: <a href="https://commons.wikimedia.org/wiki/File:PSM_V29_D320_Ancient_chinese_choko_seismoscope_from_136_a_d.jpg">Popular Science Monthly</a>, public domain.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment plain" id="y1850s">
+          <div class="text">
+            <p class="year display">1850s</p>
+            <h2>Electricity joins in</h2>
+            <p>Luigi Palmieri became director of the observatory on Mount Vesuvius in 1855. He built an electromagnetic seismograph there and kept it running without a break, one of the first steps towards watching a volcano around the clock.</p>
+          </div>
+        </li>
+        <li class="moment" id="y1880s">
+          <div class="text">
+            <p class="year display">1880s</p>
+            <h2>The pendulum learns to write</h2>
+            <p>In Japan, John Milne, James Ewing and Thomas Gray built instruments around a simple idea: a heavy weight on a pendulum stays almost still while the ground moves beneath it. Attach a way to write, and you have a record of the shaking.</p><p>Most seismometers that followed descend from their designs.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/milne.jpg" alt="A wooden cabinet with an oil lamp and a small instrument on top" width="1100" height="733" loading="lazy" /></button>
+            <figcaption>A Milne horizontal pendulum seismograph. The lamp provided light for the recording. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Milne_horizontal_pendulum_seismograph_(cultural_asset_of_national_importance)_-_National_Museum_of_Nature_and_Science,_Tokyo_-_DSC07174.JPG">Daderot</a>, CC0. National Museum of Nature and Science, Tokyo.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment plain" id="y1889">
+          <div class="text">
+            <p class="year display">1889</p>
+            <h2>A quake heard around the world</h2>
+            <p>In Germany, Ernst von Rebeur-Paschwitz was using sensitive pendulums that recorded onto photographic paper. In 1889 they moved for no local reason. He matched the wobble to an earthquake in Japan. It was the first distant quake anyone recorded and recognized.</p>
+          </div>
+        </li>
+        <li class="moment" id="y1898">
+          <div class="text">
+            <p class="year display">1898</p>
+            <h2>Taming the swing</h2>
+            <p>A pendulum keeps swinging after the ground stops, which smears the record. In 1898, Emil Wiechert added damping, a brake that settles the weight quickly. By 1900 he had designed his famous upside-down pendulum, and some versions held a weight of a ton or more.</p><p>You can feel the difference in the seismograph at the top of this page.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/wiechert.jpg" alt="A tall steel frame holding levers, a weight and a recording drum" width="731" height="1100" loading="lazy" /></button>
+            <figcaption>A Wiechert seismograph that records up-and-down movement. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Wiechert_vertical_seismograph_Preserved_in_CWB.JPG">SSR2000</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, resized and cropped.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="y1935">
+          <div class="text">
+            <p class="year display">1935</p>
+            <h2>One number for a quake</h2>
+            <p>In the early 1920s, Harry Wood and John Anderson built a compact instrument for recording nearby quakes in Southern California. In 1935, Charles Richter used its records to compare quakes on a single scale. He called it magnitude.</p><p>A magnitude 3 quake was one that moved the pen of a Wood-Anderson instrument by 1 mm from 100 km away.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/wood.jpg" alt="A large metal recording drum on a bench, with a motor and wiring" width="1100" height="1100" loading="lazy" /></button>
+            <figcaption>The recording drum of a Wood-Anderson seismograph. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Wood-Anderson_seismograph_recorder,_with_synchronous_AC_motor_that_drives_its_drum_at_a_constant_speed_of_1_mm_per_second._-TuesdayTrivia_(34675162556).jpg">Bureau of Reclamation</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>, resized.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="y1960s">
+          <div class="text">
+            <p class="year display">1960s</p>
+            <h2>The same instrument everywhere</h2>
+            <p>To tell nuclear tests from earthquakes, the United States paid for a worldwide network of about 120 stations. Every station had identical, carefully calibrated equipment, so for the first time records from around the world could be compared directly.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/person.jpg" alt="A seismologist marks a paper record on a drum with a pen" width="1100" height="833" loading="lazy" /></button>
+            <figcaption>Reading a paper record at the US Geological Survey, 1985. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Waverly_Person.jpg">US Geological Survey</a>, public domain.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="y1969">
+          <div class="text">
+            <p class="year display">1969</p>
+            <h2>A seismometer on the Moon</h2>
+            <p>Apollo 11 left the first seismometer on the Moon in July 1969. It worked for about three weeks. Stations from four later missions kept listening for moonquakes until 1977.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/moon.jpg" alt="An astronaut stands beside instruments on the Moon, with the lunar module behind" width="1100" height="1100" loading="lazy" /></button>
+            <figcaption>Buzz Aldrin beside the Apollo 11 seismometer. <small>Photo: <a href="https://images.nasa.gov/details/as11-40-5948">NASA</a>.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="y1980s">
+          <div class="text">
+            <p class="year display">1980s</p>
+            <h2>From paper to data</h2>
+            <p>Digital recorders began to replace paper in the late 1970s. From 1986, a new Global Seismographic Network took over from the 1960s stations. Computers could now read the ground as it moved, so quakes could be located in minutes.</p><p>Paper drums still ran beside them when the Loma Prieta quake hit California in 1989.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/smile.jpg" alt="A smiling woman beside three paper drums showing earthquake traces" width="1100" height="717" loading="lazy" /></button>
+            <figcaption>Drums in Menlo Park, California, with the Loma Prieta quake of October 17, 1989. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:SeismographLomaPreitaQuakeSeismologistSmile.jpg">J.K. Nakata, USGS</a>, public domain.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="y2008">
+          <div class="text">
+            <p class="year display">2008</p>
+            <h2>Sensors come home</h2>
+            <p>The chip that turns your phone screen when you tilt it can also feel an earthquake. In 2008, the Quake-Catcher Network began asking volunteers to share movement from laptops and small USB sensors.</p><p>In 2016 came Raspberry Shake, a personal seismograph funded by its future owners, and MyShake, an app from UC Berkeley. In 2020, Google began using Android phones to detect quakes.</p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/mems.jpg" alt="A small square black chip" width="600" height="600" loading="lazy" /></button>
+            <figcaption>A motion-sensing chip like those in phones, a few millimeters wide. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:FreescaleSemiconductor_3-Axis-MEMS-Accelerometer_MMA8452Q_10953-01b.jpg">SparkFun</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>.</small></figcaption>
+          </figure>
+        </li>
+        <li class="moment" id="ynow">
+          <div class="text">
+            <p class="year display">Now</p>
+            <h2>Everyone listening together</h2>
+            <p>Professional stations are still the most precise, and scientists still dig them in by hand. Home sensors are noisier, but there can be one on every street. Put together, they show how shaking changes from one neighborhood to the next.</p><p>That is what Tremor is for. <span id="hour"></span></p><p><a class="go" href="./index.html#map">See the sensors live</a></p>
+          </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/install.jpg" alt="Three people dig a hole in dry ground to install a sensor" width="854" height="1100" loading="lazy" /></button>
+            <figcaption>Installing a temporary seismometer in Puerto Rico after the January 2020 quakes. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Installing_a_temporary_seismometer.jpg">Thomas Pratt, USGS</a>, public domain.</small></figcaption>
+          </figure>
+        </li>
+      </ol>
+
+      <section class="sources">
+        <h2>Sources</h2>
+        <ul>
+          <li>Early instruments: <a href="https://link.springer.com/referenceworkentry/10.1007/978-3-642-35344-4_171">Encyclopedia of Earthquake Engineering</a>, <a href="https://en.wikipedia.org/wiki/Seismometer">Wikipedia</a></li>
+          <li>Zhang Heng: <a href="https://www.engadget.com/2018/09/28/backlog-zhang-heng-seismoscope">Engadget</a></li>
+          <li>Palmieri: <a href="https://doaj.org/article/8724497ca6a741ddbaf71dd421386e99">Annals of Geophysics</a></li>
+          <li>Wiechert: <a href="https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/wiechert-emil-0">Encyclopedia.com</a>, <a href="https://www.geo.uni-hamburg.de/en/geophysik/forschung/seismology/observatorium/historie.html">University of Hamburg</a></li>
+          <li>Wood-Anderson and Richter: <a href="https://seismolab.caltech.edu/about/seismo-life/a-brief-history-of-the-seismo-lab">Caltech Seismological Laboratory</a>, <a href="https://pubs.usgs.gov/publication/70015721">USGS</a></li>
+          <li>Global networks: <a href="https://pubs.usgs.gov/publication/ofr20141218">USGS</a>, <a href="https://pubs.usgs.gov/fs/2011/3021/index.html">USGS fact sheet</a></li>
+          <li>Moon: <a href="https://science.nasa.gov/resource/apollo-11-seismic-experiment/">NASA</a></li>
+          <li>Home sensors: <a href="https://ui.adsabs.harvard.edu/abs/2015AGUFMED53B0853C">Quake-Catcher Network</a>, <a href="https://raspberryshake.org/about/">Raspberry Shake</a>, <a href="https://arxiv.org/pdf/1904.09755">MyShake</a>, <a href="https://blog.google/products/android/earthquake-detection-and-alerts">Google</a></li>
+        </ul>
+      </section>
+    </main>
+    <dialog id="viewer" aria-label="Photo"><button aria-label="Close photo">×</button><img alt="" /><p></p></dialog>
+  </body>
+</html>

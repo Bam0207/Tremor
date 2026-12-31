@@ -11,9 +11,9 @@
   </head>
   <body class="about">
     <main>
-      <a class="back" href="./index.html">Back to the map</a>
+      <nav class="pages" aria-label="Pages"><a href="./index.html#map">Map</a><a href="./history.html">History</a><a href="./about.html" aria-current="page">About</a></nav>
       <h1>About Tremor</h1>
-      <p class="lead">A live map that puts earthquake sensors in people's homes next to official agency reports.</p>
+      <p class="lead">A live map that puts earthquake sensors in people's homes next to government sensors and official reports.</p>
 
       <p class="warn"><strong>Tremor is an experiment, not a warning system.</strong> It can be late, wrong or offline. For safety decisions, follow your local authorities.</p>
 
@@ -26,6 +26,10 @@
         <li><strong>Numbered circles</strong> are quakes from the past hour. The number is the magnitude, and bigger circles mean stronger quakes.</li>
         <li><strong>A question mark</strong> means at least three home sensors agreed on a quake that no agency has measured yet.</li>
         <li><strong>Small dots</strong> are home sensors. Owners choose the location shown, so it is approximate.</li>
+        <li><strong>Small triangles</strong> are government and university sensors. Both kinds change color as the ground moves.</li>
+        <li><strong>Orange lines</strong> are active faults, shown on the dark basemap or from the Layers menu.</li>
+        <li><strong>Point at or select anything</strong> for details, and use the magnitude slider to hide smaller quakes.</li>
+        <li><strong>Watch the waves spread</strong>, in a quake's details, replays how its shaking moved outward. It is a simplified animation that uses typical wave speeds.</li>
         <li><strong>Select a quake</strong> to see when each source's report reached Tremor. Reports from before you opened the map, or before its server started, have no time.</li>
       </ul>
 
@@ -34,6 +38,7 @@
         <thead><tr><th>Source</th><th>What it adds</th></tr></thead>
         <tbody>
           <tr><td><a href="https://geoshake.org/open-data">GeoShake</a></td><td>A network of about 300 home sensors, and the quakes they detect together</td></tr>
+          <tr><td><a href="https://www.earthscope.org/">EarthScope</a></td><td>Live movement from about 800 US stations run by the USGS, state networks and universities</td></tr>
           <tr><td><a href="https://earthquake.usgs.gov/">USGS</a></td><td>Official reports, most detailed in the United States</td></tr>
           <tr><td><a href="https://www.seismicportal.eu/">EMSC</a></td><td>Official reports gathered from agencies around the world</td></tr>
           <tr><td><a href="https://www.tsunami.gov/">US National Weather Service</a></td><td>Tsunami warnings, watches and advisories</td></tr>
@@ -49,11 +54,11 @@
         <li>After an hour, the quake leaves the map. Tremor keeps no history.</li>
       </ol>
       <p>The full version runs on a small server that also follows each sensor second by second. When three or more neighbors shake within the time a seismic wave needs to pass between them, it flags possible shaking. One sensor is never enough, because footsteps and trucks set them off too.</p>
-      <p>The version on GitHub Pages has no server, so your browser reads the public feeds itself. It shows confirmed detections and agency reports, but not second-by-second movement.</p>
+      <p>The version on GitHub Pages has no server, so your browser reads the public feeds itself. It shows confirmed detections and agency reports, and follows the 45 government sensors nearest to the area you zoom in on. Second-by-second movement from home sensors needs the server.</p>
 
       <h2>How it was developed</h2>
       <p>Tremor was started in December 2026 by <a href="https://github.com/Bam0207">Bam0207</a> and built with Claude Code, Anthropic's AI coding tool. It is written in TypeScript, draws its map with MapLibre and OpenFreeMap, and uses QGIS to prepare the fault layer.</p>
-      <p>The possible-shaking rule was tuned on real recordings. Replaying 30 past GeoShake detections, it caught 29, typically about 10 seconds after the quake began. Those 30 were all quakes the network had already found, so expect it to do less well on others. It raised no false alarms on 25 minutes of ordinary sensor noise, reshuffled 200 times. It has not been tested on things like thunder or explosions.</p>
+      <p>The possible-shaking rule was tuned on real recordings. Replaying 30 past GeoShake detections, it caught 29, typically about 10 seconds after the quake began. Those 30 were all quakes the network had already found, so expect it to do less well on others. It raised no false alarms on 25 minutes of ordinary home-sensor noise, reshuffled 200 times. Government sensors were checked the same way on 24 small quakes, magnitude 2.5 to 3.8. They caught 7, between 5 and 14 seconds after the quake began, and missed most of the weaker ones. Ten minutes of their noise, reshuffled, suggests about two false flags a day across the country. The rule has not been tested on things like thunder or explosions.</p>
       <p>The code is on <a href="https://github.com/Bam0207/Tremor">GitHub</a>, where you can also report a problem.</p>
 
       <h2>Your privacy</h2>

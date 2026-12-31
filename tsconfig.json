@@ -11,6 +11,7 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true
   },
   "include": ["core", "server", "shared", "web", "test", "vite.config.ts"]

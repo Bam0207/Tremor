@@ -4,10 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Earthquakes as they happen, from home sensors and official agencies." />
+    <meta name="description" content="Earthquakes as they happen, from home sensors, government sensors and official agencies." />
     <title>Tremor</title>
     <link rel="icon" href="./icon.svg" />
     <link rel="stylesheet" href="./style.css" />
+    <script>
+      // The other pages link back to #map, which skips the opening screen.
+      if (location.hash !== "#map") document.documentElement.classList.add("intro");
+    </script>
   </head>
   <body>
     <main id="map" aria-label="Live earthquake map"></main>
@@ -15,31 +19,21 @@
     <header class="panel" id="masthead">
       <h1>Tremor</h1>
       <p id="summary" role="status">Connecting…</p>
+      <p id="caution">Experimental. Not a safety warning system.</p>
     </header>
 
     <nav id="tools" aria-label="Tools">
-      <button class="panel" id="layers-button" aria-expanded="false" aria-controls="layers">Map key</button>
+      <button class="panel" id="layers-button" aria-expanded="false" aria-controls="layers">Layers</button>
       <button class="panel" id="alerts-button" aria-expanded="false" aria-controls="alerts">Alerts off</button>
+      <a class="panel" href="./history.html">History</a>
       <a class="panel" href="./about.html">About</a>
     </nav>
 
-    <section class="panel sheet" id="layers" hidden aria-label="Map key">
-      <ul class="key">
-        <li><i class="dot official"></i>Reported by an agency</li>
-        <li><i class="dot network"></i>Home sensors only, not yet confirmed</li>
-        <li><i class="dot possible"></i>Possible shaking, several sensors</li>
-      </ul>
-      <p class="label">Magnitude</p>
-      <div class="sizes"><i style="--d: 26px">2.0</i><i style="--d: 36px">4.0</i><i style="--d: 58px">6.0</i></div>
-      <p class="note">A question mark means home sensors found it and no agency has measured it yet. A soft ring marks the last 10 minutes.</p>
-      <div id="movement-key">
-        <p class="label">Home sensor movement</p>
-        <div class="ramp" aria-hidden="true"></div>
-        <div class="ramp-labels"><span>Still</span><span>Strong</span></div>
-      </div>
-      <label class="check"><input type="checkbox" id="show-sensors" checked /> Home sensors</label>
-      <label class="check"><input type="checkbox" id="show-faults" /> Mapped active faults</label>
-      <p class="label">Feeds</p>
+    <section class="panel sheet" id="layers" hidden aria-label="Layers">
+      <label class="check"><input type="checkbox" id="show-home" checked /> Home sensors</label>
+      <label class="check"><input type="checkbox" id="show-gov" checked /> Government and university sensors</label>
+      <label class="check"><input type="checkbox" id="show-faults" /> Active faults</label>
+      <p class="label">Data feeds</p>
       <ul id="feeds" class="key"></ul>
     </section>
 
@@ -65,13 +59,55 @@
       <p class="note" id="alert-note">Alerts work while Tremor is open in a tab. Your location stays in this browser.</p>
     </form>
 
-    <section class="panel" id="side" aria-label="Quakes in the past hour">
-      <div id="notices"></div>
-      <div id="detail" hidden></div>
-      <ol id="list"></ol>
+    <section class="panel" id="side" aria-labelledby="side-title">
+      <h2 id="side-title">Quakes in the past hour</h2>
+      <label class="check" id="follow-row"><input type="checkbox" id="follow" /> Fly to new quakes</label>
+      <label id="size-filter">Magnitude <input type="range" id="min-mag" min="0" max="6" step="0.5" value="0" /><output id="min-mag-text">All</output></label>
+      <div id="side-scroll">
+        <div id="notices"></div>
+        <div id="detail" hidden></div>
+        <ol id="list"></ol>
+      </div>
+      <div id="resize" role="separator" aria-orientation="vertical" aria-label="List width" tabindex="0" title="Drag to resize"></div>
     </section>
 
-    <footer>Experimental. Not a safety warning system.</footer>
+    <div id="tip" class="panel" hidden></div>
+
+    <details class="panel" id="legend" open>
+      <summary>Legend</summary>
+      <ul class="key">
+        <li><span class="sizes"><i style="--d: 18px">2</i><i style="--d: 23px">4</i><i style="--d: 28px">6</i></span>Magnitude</li>
+        <li><i class="dot network">?</i>Home sensors only</li>
+        <li><i class="dot possible"></i>Possible shaking</li>
+      </ul>
+      <ul class="key">
+        <li><i class="dot small"></i>Home sensor</li>
+        <li><i class="triangle"></i>Government sensor</li>
+        <li id="fault-key"><i class="line"></i>Active fault</li>
+      </ul>
+      <div id="ramp-key"><span>Still</span><i class="ramp"></i><span>Strong</span></div>
+    </details>
+
+    <fieldset class="panel" id="basemaps">
+      <legend>Basemap</legend>
+      <label><input type="radio" name="basemap" value="terrain" /><span><i class="swatch terrain"></i>Terrain</span></label>
+      <label><input type="radio" name="basemap" value="light" /><span><i class="swatch light"></i>Light</span></label>
+      <label><input type="radio" name="basemap" value="dark" /><span><i class="swatch dark"></i>Dark with faults</span></label>
+    </fieldset>
+
+    <div id="intro" tabindex="0" role="region" aria-label="Welcome">
+      <div class="runway">
+        <div class="stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="words">
+            <p class="wordmark">TREMOR</p>
+            <p>A live earthquake tracker that uses open source data.</p>
+            <button id="enter" aria-label="Scroll down to the map"><svg width="26" height="32" viewBox="0 0 30 38" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3v31M3 23l12 12 12-12" /></svg></button>
+          </div>
+          <p class="live-note">Connecting to sensors…</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

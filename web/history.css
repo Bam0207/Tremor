@@ -1,0 +1,79 @@
+.history { background: var(--page); font-size: 17px; line-height: 1.6; overflow-x: clip; }
+.history a { color: var(--network); text-underline-offset: 3px; }
+html:has(.history) { scroll-behavior: smooth; scroll-padding-top: 84px; }
+.hero { padding: 22px 24px clamp(48px, 9vw, 96px); text-align: center; color: #fff; background: radial-gradient(110% 90% at 50% 115%, #b8401f, #5a2219 48%, transparent 78%), #1c1d20; }
+.hero nav { display: flex; justify-content: center; gap: 26px; font-size: 15px; font-weight: 600; }
+.hero nav a { color: #fff; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.hero nav a:hover, .hero nav a[aria-current] { border-color: #ff8a5c; }
+.hero h1 { font-size: clamp(38px, 7vw, 82px); line-height: 1.02; max-width: 13ch; margin: clamp(44px, 8vw, 90px) auto 20px; text-wrap: balance; }
+.hero p { font-size: clamp(17px, 2vw, 21px); color: #ffe3d8; text-wrap: balance; }
+
+.lab { max-width: 860px; margin: 56px auto 0; padding: 0 20px; text-align: center; }
+.lab h2 { font-size: clamp(27px, 4vw, 38px); line-height: 1.15; margin-bottom: 10px; }
+.lab > p { max-width: 62ch; margin-inline: auto; text-wrap: pretty; }
+#sim { display: block; width: 100%; height: 330px; margin: 24px 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); cursor: grab; touch-action: pan-y; }
+#sim:active { cursor: grabbing; }
+.controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+#quake, .go { display: inline-block; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--official); color: var(--on-marker) !important; font-size: 16px; font-weight: 700; text-decoration: none; }
+#quake:hover, .go:hover { filter: brightness(1.1); }
+.controls fieldset { display: flex; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.controls legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.controls input { position: absolute; opacity: 0; }
+.controls span { display: block; padding: 5px 16px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+.controls input:checked + span { background: var(--ink); color: var(--page); font-weight: 600; }
+.controls input:focus-visible + span { outline: 2px solid var(--network); outline-offset: 2px; }
+#tool-note { min-height: 3.2em; margin-top: 14px; color: var(--soft); }
+
+.years { position: sticky; top: 0; z-index: 5; display: flex; justify-content: safe center; gap: 4px; margin-top: 44px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; background: var(--page); border-block: 1px solid var(--line); }
+.years a { flex: none; padding: 4px 12px; border-radius: 99px; color: var(--soft); font-size: 15px; font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums; }
+.years a:hover { background: var(--hover); }
+.years a.here { background: var(--official); color: var(--on-marker); }
+
+.timeline { position: relative; max-width: 1120px; margin: 0 auto; padding: 40px 24px 0; }
+.spine { position: absolute; inset: 0 auto 0 50%; width: 90px; margin-left: -45px; }
+.spine svg { width: 100%; height: 100%; overflow: visible; }
+.spine path { fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.spine .ghost { stroke: var(--line); }
+.spine .ink { stroke: var(--official); stroke-dasharray: 1; stroke-dashoffset: 1; }
+.moment { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 130px; align-items: center; padding: 56px 0; }
+.moment:nth-child(odd) .text { order: 2; }
+.moment.plain:nth-child(odd) .text { grid-column: 2; }
+.moment h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; margin-bottom: 10px; text-wrap: balance; }
+.moment .text p + p { margin-top: 12px; }
+.moment .year { font-size: clamp(46px, 7vw, 84px); line-height: 1; color: var(--official); font-variant-numeric: tabular-nums; }
+.moment .year + h2 { margin-top: 8px; }
+.moment .text .go { margin-top: 6px; }
+figure { margin: 0; }
+.photo { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.photo img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; transition: transform 0.5s; }
+.photo img:not([src*="zhang"], [src*="mems"]) { object-fit: cover; }
+.photo:hover img { transform: scale(1.03); }
+figcaption { margin-top: 9px; font-size: 14px; line-height: 1.45; }
+figcaption small { display: block; font-size: 13px; color: var(--soft); }
+.history figcaption a { color: inherit; }
+.sources { max-width: 720px; margin: 40px auto 0; padding: 0 24px 80px; font-size: 15px; }
+.sources h2 { font-size: 20px; margin-bottom: 8px; }
+.sources li + li { margin-top: 5px; }
+
+#viewer { margin: auto; padding: 0; max-width: min(1100px, 94vw); border: 0; background: none; color: #fff; text-align: center; }
+#viewer::backdrop { background: rgb(18 16 16 / 0.92); }
+#viewer img { display: block; max-width: 100%; max-height: 82dvh; margin: 0 auto; border-radius: 8px; background: #fff; }
+#viewer p { padding: 12px; }
+#viewer button { position: fixed; top: 14px; right: 18px; border: 0; background: none; color: #fff; font-size: 38px; line-height: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .moment .text, .moment figure { transition: opacity 0.7s, transform 0.7s; }
+  .moment.waiting .text, .moment.waiting figure { opacity: 0; transform: translateY(28px); }
+}
+@media (prefers-reduced-motion: reduce) { html:has(.history) { scroll-behavior: auto; } .photo img { transition: none; } }
+@media (max-width: 760px) {
+  .timeline { padding-left: 58px; }
+  .spine { inset: 0 auto 0 8px; width: 38px; margin: 0; }
+  .moment { display: block; padding: 34px 0; }
+  .moment figure { margin-top: 18px; }
+  .years { justify-content: flex-start; }
+  #sim { height: 290px; }
+}
+
+/* Shows the instrument and leaves out the clutter above it. */
+.photo img[src*="wiechert"] { aspect-ratio: 1.02; object-position: 50% 100%; }

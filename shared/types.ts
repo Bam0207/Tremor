@@ -42,9 +42,14 @@ export interface Shaking {
 
 export interface Station {
   dev: string;
+  /** "gov" covers US government and university stations. */
+  kind: "home" | "gov";
+  name: string | null;
   lat: number;
   lon: number;
   online: boolean;
+  /** Whether Tremor is receiving its second-by-second movement. */
+  streaming: boolean;
   /** False while the network has paused the station or is still warming it up. */
   trusted: boolean;
 }
@@ -71,13 +76,15 @@ export interface State {
   stations: Station[];
   feeds: FeedStatus[];
   notices: Notice[];
+  /** The last minute of movement at the liveliest sensors, so a new visitor sees something at once. */
+  recent: Record<string, number[]>;
 }
 
 export type LiveMessage =
   | { type: "quake"; quake: Quake }
   | { type: "quake-removed"; id: string }
   | { type: "shaking"; shaking: Shaking }
-  | { type: "stations"; stations: Station[] }
+  | { type: "stations"; kind: Station["kind"]; stations: Station[] }
   | { type: "motion"; pga: Record<string, number> }
   | { type: "trigger"; dev: string }
   | { type: "notices"; notices: Notice[] }

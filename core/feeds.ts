@@ -5,7 +5,7 @@ import { WINDOW_MS } from "./quakes.ts";
 export interface FeedHandlers {
   report(report: Report, aliases?: string[]): void;
   retract(source: string, id: string): void;
-  stations(stations: Station[]): void;
+  stations(kind: Station["kind"], stations: Station[]): void;
   trigger(trigger: Trigger): void;
   motion(dev: string, pga: number): void;
   notices(notices: Notice[]): void;
@@ -87,12 +87,12 @@ export function parseGeoshakeOpen(f: any, receivedMs: number | null): { report: 
 export function parseStationLine(line: string): Station | null {
   const [, code, lat, lon, , site, , end] = line.split("|").map((c) => c.trim());
   if (line.startsWith("#") || !code || !lat || !lon || end) return null;
-  return { dev: site || code, lat: Number(lat), lon: Number(lon), online: true, trusted: true };
+  return { dev: site || code, kind: "home", name: null, streaming: false, lat: Number(lat), lon: Number(lon), online: true, trusted: true };
 }
 
 export function parseStation(s: any, now: number): Station | null {
   if (!str(s?.dev) || num(s.lat) === null || num(s.lon) === null) return null;
-  return { dev: s.dev, lat: s.lat, lon: s.lon, online: now - (num(s.lastHealthMs) ?? 0) < 10 * 60_000, trusted: !s.alertStatus };
+  return { dev: s.dev, kind: "home", name: null, lat: s.lat, lon: s.lon, streaming: true, online: now - (num(s.lastHealthMs) ?? 0) < 10 * 60_000, trusted: !s.alertStatus };
 }
 
 export function parseNotice(f: any, receivedMs: number | null): Notice | null {
@@ -253,7 +253,7 @@ export function startGeoshake(h: FeedHandlers): void {
   void poll(`${name}: events`, 30_000, quiet, pollEvents);
   void poll(`${name}: stations`, 120_000, quiet, async () => {
     const now = Date.now();
-    h.stations((await getJson(`${GEOSHAKE}/api/stations`)).map((s: any) => parseStation(s, now)).filter(Boolean));
+    h.stations("home", (await getJson(`${GEOSHAKE}/api/stations`)).map((s: any) => parseStation(s, now)).filter(Boolean));
   });
   void poll(`${name}: retractions`, 60_000, quiet, async () => {
     const start = new Date(Date.now() - WINDOW_MS).toISOString().slice(0, 19);
@@ -277,6 +277,6 @@ export function startGeoshakeOpen(h: FeedHandlers): void {
   void poll("Home sensors: stations", 600_000, { ...h, status: () => {} }, async () => {
     const res = await fetch(`${GEOSHAKE}/fdsnws/station/1/query?network=GW&level=station&format=text`, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`station list answered ${res.status}`);
-    h.stations((await res.text()).split("\n").map(parseStationLine).filter((s) => s !== null));
+    h.stations("home", (await res.text()).split("\n").map(parseStationLine).filter((s) => s !== null));
   });
 }

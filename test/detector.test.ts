@@ -5,7 +5,7 @@ import { Detector, poissonAtLeast } from "../core/detector.ts";
 import type { Station } from "../shared/types.ts";
 
 const T = Date.UTC(2026, 11, 30);
-const station = (dev: string, lat: number, over: Partial<Station> = {}): Station => ({ dev, lat, lon: -118, online: true, trusted: true, ...over });
+const station = (dev: string, lat: number, over: Partial<Station> = {}): Station => ({ dev, kind: "home", name: null, lat, lon: -118, streaming: true, online: true, trusted: true, ...over });
 function setup(stations: Station[]) {
   const d = new Detector(T - 3_600_000);
   d.setStations(stations);

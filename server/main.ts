@@ -22,7 +22,7 @@ function send(message: LiveMessage): void {
 const engine = new Engine(send);
 
 const TYPES: Record<string, string> = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml",
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".woff2": "font/woff2",
   ".json": "application/json", ".geojson": "application/geo+json",
 };
 
