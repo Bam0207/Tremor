@@ -290,6 +290,194 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".photo")) {
 }
 viewer.onclick = () => viewer.close();
 
+// ---------- find the quake ----------
+
+/** Seconds between the first and second wave, per km. Typical crust: 6 and 3.5 km/s. */
+const GAP_PER_KM = 1 / 3.5 - 1 / 6;
+const [WIDE, HIGH] = [320, 240]; // km across the made-up map
+const CLOSE_KM = 9;
+const SHOWN_S = 36;
+const LEAD_S = 5; // quiet before the first wave
+
+interface Spot {
+  x: number;
+  y: number;
+}
+
+const posts: Spot[] = [{ x: 62, y: 58 }, { x: 262, y: 84 }, { x: 138, y: 200 }];
+const field = find<HTMLCanvasElement>("#field");
+const records = [...document.querySelectorAll<HTMLElement>(".records > div")];
+const far = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
+let pin: Spot;
+let source: Spot;
+let hinted = false;
+let wonAt = 0;
+
+function paper(c: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
+  const scale = Math.min(2, devicePixelRatio);
+  const [w, h] = [c.clientWidth, c.clientHeight];
+  [c.width, c.height] = [Math.round(w * scale), Math.round(h * scale)];
+  const g = c.getContext("2d")!;
+  g.scale(scale, scale);
+  return [g, w, h];
+}
+
+function drawRecord(i: number): void {
+  const [g, w, h] = paper(find<HTMLCanvasElement>("canvas", records[i]!));
+  const ink = getComputedStyle(field);
+  const [red, amber, teal] = ["--official", "--possible", "--network"].map((n) => ink.getPropertyValue(n));
+  const gap = far(posts[i]!, source) * GAP_PER_KM;
+  const x = (s: number) => (s / SHOWN_S) * w;
+  const y = h * 0.6;
+  g.lineWidth = 1.4;
+  g.strokeStyle = ink.color;
+  g.beginPath();
+  for (let px = 0; px <= w; px += 0.75) {
+    const t = (px / w) * SHOWN_S - LEAD_S;
+    const p = t < 0 ? 0 : Math.min(1, t * 4) * Math.exp(-t * 0.5) * 0.3;
+    const s = t < gap ? 0 : Math.min(1, (t - gap) * 3) * Math.exp(-(t - gap) * 0.33);
+    g.lineTo(px, y + h * 0.34 * (0.025 * Math.sin(t * 23 + i) + p * Math.sin(t * 15 + i) + s * (Math.sin(t * 8.5) + 0.4 * Math.sin(t * 13 + i)) * 0.8));
+  }
+  g.stroke();
+  const guess = far(posts[i]!, pin) * GAP_PER_KM;
+  const match = Math.abs(far(posts[i]!, pin) - far(posts[i]!, source)) < CLOSE_KM;
+  g.lineWidth = 3;
+  g.strokeStyle = match ? teal! : amber!;
+  g.beginPath();
+  g.moveTo(x(LEAD_S + guess), h * 0.24);
+  g.lineTo(x(LEAD_S + guess), h * 0.96);
+  g.stroke();
+  g.fillStyle = red!;
+  g.fillRect(x(LEAD_S) - 1, h * 0.36, 2, h * 0.48);
+  records[i]!.classList.toggle("match", match);
+  find("span", records[i]!).textContent = match ? "Lined up" : guess < gap ? "Too close" : "Too far";
+}
+
+function drawField(now = 0): void {
+  const [g, w, h] = paper(field);
+  const ink = getComputedStyle(field);
+  const [red, soft, line, teal, amber] = ["--official", "--soft", "--line", "--network", "--possible"].map((n) => ink.getPropertyValue(n));
+  const k = Math.min(w / WIDE, h / HIGH);
+  const at = (p: Spot): [number, number] => [w / 2 + (p.x - WIDE / 2) * k, h / 2 + (p.y - HIGH / 2) * k];
+  g.strokeStyle = line!;
+  for (let x = (w / 2) % (40 * k); x < w; x += 40 * k) g.strokeRect(x, -1, 0, h + 2);
+  for (let y = (h / 2) % (40 * k); y < h; y += 40 * k) g.strokeRect(-1, y, w + 2, 0);
+  const ring = (p: Spot, km: number, color: string, width: number, alpha = 1) => {
+    g.globalAlpha = alpha;
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.beginPath();
+    g.arc(...at(p), km * k, 0, 7);
+    g.stroke();
+    g.globalAlpha = 1;
+  };
+  if (hinted || wonAt) for (const p of posts) ring(p, far(p, source), teal!, 1.5, 0.75);
+  if (wonAt && !reduced) for (let i = 0; i < 3; i++) {
+    const t = (now - wonAt) / 1000 - i * 0.35;
+    if (t > 0 && t < 2) ring(source, t * 130, red!, 3, 1 - t / 2);
+  }
+  g.font = "700 14px system-ui, sans-serif";
+  g.textAlign = "center";
+  posts.forEach((p, i) => {
+    const [x, y] = at(p);
+    g.fillStyle = soft!;
+    g.beginPath();
+    g.moveTo(x, y - 9);
+    g.lineTo(x + 9, y + 7);
+    g.lineTo(x - 9, y + 7);
+    g.fill();
+    g.fillStyle = ink.color;
+    g.fillText("ABC"[i]!, x, y + 24);
+  });
+  const [x, y] = at(pin);
+  g.fillStyle = wonAt ? red! : amber!;
+  g.strokeStyle = ink.getPropertyValue("--halo");
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(x, y, 11, 0, 7);
+  g.stroke();
+  g.fill();
+}
+
+function celebrate(now: number): void {
+  if (!wonAt) return;
+  drawField(now);
+  if (now - wonAt < 3000) requestAnimationFrame(celebrate);
+}
+
+function drawHunt(): void {
+  records.forEach((_, i) => drawRecord(i));
+  drawField(performance.now());
+}
+
+function movePin(x: number, y: number): void {
+  if (wonAt) return;
+  pin = { x: Math.max(4, Math.min(WIDE - 4, x)), y: Math.max(4, Math.min(HIGH - 4, y)) };
+  drawHunt();
+  if (!records.every((r) => r.classList.contains("match"))) return;
+  wonAt = performance.now();
+  const off = Math.round(far(pin, source));
+  find("#find-note").textContent = `Found it, ${off < 1 ? "right on the spot" : `within ${off} km`}. Each sensor gives one circle, and the quake is where all three cross. Real networks do this in seconds, using many more sensors.`;
+  requestAnimationFrame(celebrate);
+}
+
+function newHunt(): void {
+  pin = { x: WIDE / 2, y: HIGH / 2 };
+  do source = { x: 30 + Math.random() * (WIDE - 60), y: 25 + Math.random() * (HIGH - 50) };
+  while (far(source, pin) < 55 || posts.some((p) => far(p, source) < 32));
+  hinted = false;
+  wonAt = 0;
+  find("#find-note").textContent = "";
+  drawHunt();
+}
+
+const aim = (e: PointerEvent) => {
+  const box = field.getBoundingClientRect();
+  const k = Math.min(box.width / WIDE, box.height / HIGH);
+  movePin(WIDE / 2 + (e.clientX - box.left - box.width / 2) / k, HIGH / 2 + (e.clientY - box.top - box.height / 2) / k);
+};
+field.onpointerdown = (e) => {
+  field.setPointerCapture(e.pointerId);
+  aim(e);
+};
+field.onpointermove = (e) => {
+  if (field.hasPointerCapture(e.pointerId)) aim(e);
+};
+field.onkeydown = (e) => {
+  const move = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+  if (!move) return;
+  e.preventDefault();
+  movePin(pin.x + move[0]!, pin.y + move[1]!);
+};
+find("#hint").onclick = () => {
+  hinted = true;
+  if (!wonAt) find("#find-note").textContent = "Each circle shows how far that sensor is from the quake. Put the pin where all three cross.";
+  drawHunt();
+};
+find("#again").onclick = newHunt;
+newHunt();
+new ResizeObserver(drawHunt).observe(field);
+matchMedia("(prefers-color-scheme: dark)").onchange = drawHunt;
+
+// ---------- people ----------
+
+const tabs = [...document.querySelectorAll<HTMLButtonElement>(".faces button")];
+function meet(n: number, focus = false): void {
+  tabs.forEach((t, i) => {
+    t.setAttribute("aria-selected", String(i === n));
+    t.tabIndex = i === n ? 0 : -1;
+    find(`#p${i}`).hidden = i !== n;
+  });
+  if (focus) tabs[n]!.focus();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => meet(i);
+  t.onkeydown = (e) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (step) meet((i + step + tabs.length) % tabs.length, true);
+  };
+});
+
 // ---------- right now ----------
 
 fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson")

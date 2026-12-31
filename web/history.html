@@ -35,6 +35,7 @@
         <p id="tool-note" aria-live="polite"></p>
       </section>
 
+      <div>
       <nav class="years" aria-label="Timeline"><a href="#y132">132</a><a href="#y1850s">1850s</a><a href="#y1880s">1880s</a><a href="#y1889">1889</a><a href="#y1898">1898</a><a href="#y1935">1935</a><a href="#y1960s">1960s</a><a href="#y1969">1969</a><a href="#y1980s">1980s</a><a href="#y2008">2008</a><a href="#ynow">Now</a></nav>
 
       <ol class="timeline">
@@ -50,12 +51,16 @@
             <figcaption>A drawing of the idea, published in 1886. <small>Image: <a href="https://commons.wikimedia.org/wiki/File:PSM_V29_D320_Ancient_chinese_choko_seismoscope_from_136_a_d.jpg">Popular Science Monthly</a>, public domain.</small></figcaption>
           </figure>
         </li>
-        <li class="moment plain" id="y1850s">
+        <li class="moment" id="y1850s">
           <div class="text">
             <p class="year display">1850s</p>
             <h2>Electricity joins in</h2>
             <p>Luigi Palmieri became director of the observatory on Mount Vesuvius in 1855. He built an electromagnetic seismograph there and kept it running without a break, one of the first steps towards watching a volcano around the clock.</p>
           </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/palmieri.jpg" alt="Engraving of columns, coils, a clock and a paper reel on a long bench" width="1100" height="694" loading="lazy" /></button>
+            <figcaption>Palmieri's seismograph, drawn in his book on the 1872 eruption of Vesuvius. <small>Image: <a href="https://www.gutenberg.org/ebooks/33483">Project Gutenberg</a>, public domain.</small></figcaption>
+          </figure>
         </li>
         <li class="moment" id="y1880s">
           <div class="text">
@@ -68,12 +73,16 @@
             <figcaption>A Milne horizontal pendulum seismograph. The lamp provided light for the recording. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Milne_horizontal_pendulum_seismograph_(cultural_asset_of_national_importance)_-_National_Museum_of_Nature_and_Science,_Tokyo_-_DSC07174.JPG">Daderot</a>, CC0. National Museum of Nature and Science, Tokyo.</small></figcaption>
           </figure>
         </li>
-        <li class="moment plain" id="y1889">
+        <li class="moment" id="y1889">
           <div class="text">
             <p class="year display">1889</p>
             <h2>A quake heard around the world</h2>
             <p>In Germany, Ernst von Rebeur-Paschwitz was using sensitive pendulums that recorded onto photographic paper. In 1889 they moved for no local reason. He matched the wobble to an earthquake in Japan. It was the first distant quake anyone recorded and recognized.</p>
           </div>
+          <figure>
+            <button class="photo" aria-label="Enlarge photo"><img src="./history/first.jpg" alt="A dark band that suddenly spreads into a tall spike, labeled 1889 April 17, Potsdam" width="507" height="900" loading="lazy" /></button>
+            <figcaption>The record itself: the Japanese earthquake arriving in Potsdam, Germany, on April 17, 1889. <small>Image: <a href="https://commons.wikimedia.org/wiki/File:1889seismogram.jpg">Wikimedia Commons</a>, public domain.</small></figcaption>
+          </figure>
         </li>
         <li class="moment" id="y1898">
           <div class="text">
@@ -105,7 +114,7 @@
           </div>
           <figure>
             <button class="photo" aria-label="Enlarge photo"><img src="./history/person.jpg" alt="A seismologist marks a paper record on a drum with a pen" width="1100" height="833" loading="lazy" /></button>
-            <figcaption>Reading a paper record at the US Geological Survey, 1985. <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Waverly_Person.jpg">US Geological Survey</a>, public domain.</small></figcaption>
+            <figcaption>Waverly Person reads a paper record at the US Geological Survey, 1985. <a href="#people">Meet him below.</a> <small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Waverly_Person.jpg">US Geological Survey</a>, public domain.</small></figcaption>
           </figure>
         </li>
         <li class="moment" id="y1969">
@@ -153,11 +162,105 @@
           </figure>
         </li>
       </ol>
+      </div>
+
+      <section class="lab" id="find" aria-labelledby="find-title">
+        <h2 id="find-title" class="display">Your turn: find the quake</h2>
+        <p>One sensor can't tell you where a quake was, but three can. A fast wave arrives first and a slower one follows. The longer the wait between them, the farther away the quake.</p>
+        <p class="how">Move the pin until its orange marks line up with the second wave on all three sensors.</p>
+        <div class="hunt">
+          <canvas id="field" tabindex="0" role="application" aria-label="Map with three sensors and a pin. Use the arrow keys to move the pin."></canvas>
+          <div class="records">
+            <div><b>A</b><canvas></canvas><span></span></div>
+            <div><b>B</b><canvas></canvas><span></span></div>
+            <div><b>C</b><canvas></canvas><span></span></div>
+          </div>
+        </div>
+        <div class="controls"><button id="hint">Show a hint</button><button id="again" class="quiet">New quake</button></div>
+        <p id="find-note" aria-live="polite"></p>
+      </section>
+
+      <section class="people" id="people" aria-labelledby="people-title">
+        <h2 id="people-title" class="display">People who moved the science</h2>
+        <p>Women and scientists of color made some of the biggest discoveries in this field, and some waited decades for the credit. Meet seven of them.</p>
+        <div class="faces" role="tablist" aria-label="Scientists"><button role="tab" id="t0" aria-controls="p0" aria-selected="true"><i class="face omori"><img src="./history/omori.jpg" alt="" style="object-position: 50% 20%" loading="lazy" /></i>Omori</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><i class="face lehmann"><img src="./history/lehmann.jpg" alt="" style="object-position: 50% 18%" loading="lazy" /></i>Lehmann</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><i class="face tharp"><img src="./history/tharp.jpg" alt="" style="object-position: 68% 12%" loading="lazy" /></i>Tharp</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><i class="face waverly"><img src="./history/waverly.jpg" alt="" style="object-position: 62% 22%" loading="lazy" /></i>Person</button><button role="tab" id="t4" aria-controls="p4" aria-selected="false" tabindex="-1"><i class="face west"><img src="./history/west.jpg" alt="" style="object-position: 54% 45%" loading="lazy" /></i>West</button><button role="tab" id="t5" aria-controls="p5" aria-selected="false" tabindex="-1"><i class="face kanamori"><img src="./history/kanamori.jpg" alt="" style="object-position: 50% 15%" loading="lazy" /></i>Kanamori</button><button role="tab" id="t6" aria-controls="p6" aria-selected="false" tabindex="-1"><i class="face "><b>IC</b></i>Cifuentes</button></div>
+        <article role="tabpanel" id="p0" aria-labelledby="t0">
+          <img src="./history/omori.jpg" alt="Portrait of a man with round glasses and a moustache" style="object-position: 50% 20%" loading="lazy" />
+          <div>
+            <h3 class="display">Fusakichi Omori</h3>
+            <p class="dates">1868–1923, Japan</p>
+            <h4>He found the pattern in aftershocks</h4>
+            <p>In the 1890s, Omori showed that aftershocks fade in a steady, predictable way. Scientists still use Omori's law today. His pendulum seismographs were installed around the world.</p>
+            <small>Portrait: <a href="https://commons.wikimedia.org/wiki/File:Omori_Fusakichi.jpg">Wikimedia Commons</a>, public domain.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+          <img src="./history/lehmann.jpg" alt="Portrait of a woman with short wavy hair, looking at the camera" style="object-position: 50% 18%" loading="lazy" />
+          <div>
+            <h3 class="display">Inge Lehmann</h3>
+            <p class="dates">1888–1993, Denmark</p>
+            <h4>She found the center of the Earth</h4>
+            <p>Most scientists thought Earth's core was a single ball of liquid. Lehmann noticed faint waves showing up where they shouldn't. In 1936 she explained them: there is a solid inner core inside the liquid one.</p>
+            <small>Portrait, 1932: <a href="https://commons.wikimedia.org/wiki/File:Inge_Lehman.jpg">Even Neuhaus, Royal Library of Denmark</a>, public domain.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+          <img src="./history/tharp.jpg" alt="A woman with glasses in a ship's laboratory, seen from the side" style="object-position: 68% 12%" loading="lazy" />
+          <div>
+            <h3 class="display">Marie Tharp</h3>
+            <p class="dates">1920–2006, United States</p>
+            <h4>She mapped the seafloor, and a crack in it</h4>
+            <p>Working from ship soundings in 1952, Tharp spotted a deep valley running along the Atlantic's underwater mountains. A colleague first dismissed it as “girl talk”. Earthquakes turned out to line up along the same valley, strong evidence that the seafloor is pulling apart.</p>
+            <small>Photo, 1968: <a href="https://commons.wikimedia.org/wiki/File:Marie_Tharp_(cropped).jpg">AIP Emilio Segrè Visual Archives, Gift of Bill Woodward, USNS Kane Collection</a>, CC0.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+          <img src="./history/waverly.jpg" alt="A man points at a world map on a screen, in front of rows of paper drums" style="object-position: 62% 22%" loading="lazy" />
+          <div>
+            <h3 class="display">Waverly Person</h3>
+            <p class="dates">1926–2022, United States</p>
+            <h4>He was the voice of earthquakes</h4>
+            <p>Person started as a technician and rose to lead the National Earthquake Information Center in 1977. For decades, when a big quake struck, he was the one who explained it to reporters. The USGS calls him the nation's first Black earthquake seismologist.</p>
+            <small>Photo: <a href="https://www.usgs.gov/media/images/waverly-person-flanked-helicorders-studying-seismic-information-arriving-usgs-neic-0">US Geological Survey</a>, public domain.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p4" aria-labelledby="t4" hidden>
+          <img src="./history/west.jpg" alt="A woman and a man lean over charts on a desk beside a large globe" style="object-position: 54% 45%" loading="lazy" />
+          <div>
+            <h3 class="display">Gladys West</h3>
+            <p class="dates">1930–2026, United States</p>
+            <h4>She worked out the shape of the Earth</h4>
+            <p>West was a mathematician for the US Navy for 42 years. She programmed computers to model Earth's true, slightly lumpy shape. That work helped make GPS possible, and scientists now use GPS to watch the ground creep between earthquakes.</p>
+            <small>Photo, 1985, with Sam Smith: <a href="https://commons.wikimedia.org/wiki/File:Gladys_West_and_Sam_Smith.jpg">US Navy</a>, public domain.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p5" aria-labelledby="t5" hidden>
+          <img src="./history/kanamori.jpg" alt="A man in glasses and a gray sweater, arms folded" style="object-position: 50% 15%" loading="lazy" />
+          <div>
+            <h3 class="display">Hiroo Kanamori</h3>
+            <p class="dates">Born 1936, Japan and United States</p>
+            <h4>He gave big quakes a better number</h4>
+            <p>Richter's scale struggled with the largest earthquakes. In the 1970s, Kanamori based a new one on the energy they release, and developed it with Thomas Hanks. Moment magnitude is what you see in the news today. He also pushed for early warning systems.</p>
+            <small>Photo, 2022: <a href="https://commons.wikimedia.org/wiki/File:Hiroo_Kanamori_by_Christopher_Michel_in_2022_01.jpg">Christopher Michel</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, resized and cropped.</small>
+          </div>
+        </article>
+        <article role="tabpanel" id="p6" aria-labelledby="t6" hidden>
+          <div class="initials display" aria-hidden="true">IC</div>
+          <div>
+            <h3 class="display">Inés Cifuentes</h3>
+            <p class="dates">1954–2013, United States and Ecuador</p>
+            <h4>She studied the biggest quake, then opened the door</h4>
+            <p>Cifuentes studied the 1960 earthquake in Chile, the largest ever recorded. In 1988 she became the first woman to earn a seismology PhD at Columbia University. She later led a science education program for teachers and children in Washington, D.C.</p>
+            <small>No freely licensed photo of her was found.</small>
+          </div>
+        </article>
+      </section>
 
       <section class="sources">
         <h2>Sources</h2>
         <ul>
           <li>Early instruments: <a href="https://link.springer.com/referenceworkentry/10.1007/978-3-642-35344-4_171">Encyclopedia of Earthquake Engineering</a>, <a href="https://en.wikipedia.org/wiki/Seismometer">Wikipedia</a></li>
+          <li>First distant record: <a href="https://seismo.berkeley.edu/blog/2010/04/17/today-in-earthquake-history-japan-potsdam-1889.html">Berkeley Seismology Lab</a></li>
           <li>Zhang Heng: <a href="https://www.engadget.com/2018/09/28/backlog-zhang-heng-seismoscope">Engadget</a></li>
           <li>Palmieri: <a href="https://doaj.org/article/8724497ca6a741ddbaf71dd421386e99">Annals of Geophysics</a></li>
           <li>Wiechert: <a href="https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/wiechert-emil-0">Encyclopedia.com</a>, <a href="https://www.geo.uni-hamburg.de/en/geophysik/forschung/seismology/observatorium/historie.html">University of Hamburg</a></li>
@@ -165,6 +268,13 @@
           <li>Global networks: <a href="https://pubs.usgs.gov/publication/ofr20141218">USGS</a>, <a href="https://pubs.usgs.gov/fs/2011/3021/index.html">USGS fact sheet</a></li>
           <li>Moon: <a href="https://science.nasa.gov/resource/apollo-11-seismic-experiment/">NASA</a></li>
           <li>Home sensors: <a href="https://ui.adsabs.harvard.edu/abs/2015AGUFMED53B0853C">Quake-Catcher Network</a>, <a href="https://raspberryshake.org/about/">Raspberry Shake</a>, <a href="https://arxiv.org/pdf/1904.09755">MyShake</a>, <a href="https://blog.google/products/android/earthquake-detection-and-alerts">Google</a></li>
+          <li>Omori: <a href="https://encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/omori-fusakichi">Encyclopedia.com</a></li>
+          <li>Lehmann: <a href="https://www.aps.org/apsnews/2023/08/seismologist-lehmann-earth-inner-core">American Physical Society</a></li>
+          <li>Tharp: <a href="https://www.aip.org/library/marie-tharps-discovery-of-the-mid-ocean-ridge-rift-valley-in-1952">American Institute of Physics</a>, <a href="https://sciencenews.org/article/marie-tharp-maps-plate-tectonics-seafloor-cartography">Science News</a></li>
+          <li>Person: <a href="https://www.encyclopedia.com/education/news-wires-white-papers-and-books/person-waverly-1927">Encyclopedia.com</a>, <a href="https://webarchive.library.unt.edu/web/20090812235010/http://www.usgs.gov/newsroom/article.asp?ID=1439">USGS</a></li>
+          <li>West: <a href="https://www.af.mil/News/Article-Display/Article/1707659/mathematician-inducted-into-space-and-missiles-pioneers-hall-of-fame/">US Air Force</a>, <a href="https://aps.org/apsnews/2024/09/west-mathematician-groundwork-gps">American Physical Society</a></li>
+          <li>Kanamori: <a href="https://associates.caltech.edu/news/caltech-seismologist-hiroo-kanamori-awarded-kyoto-prize-inamori-foundation-1292">Caltech</a></li>
+          <li>Cifuentes: <a href="https://en.wikipedia.org/wiki/In%C3%A9s_Cifuentes">Wikipedia</a>, <a href="https://www.ldeo.columbia.edu/about-ldeo/office-director/speeches-reports/lamont-weekly-report-december-20-2013">Lamont-Doherty Earth Observatory</a></li>
         </ul>
       </section>
     </main>

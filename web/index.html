@@ -41,20 +41,15 @@
 
     <div id="tip" class="panel" hidden></div>
 
-    <details class="panel" id="menu" open>
-      <summary>Menu</summary>
-      <section aria-labelledby="menu-science">
-        <h2 id="menu-science">Seismic science</h2>
-        <p class="item"><i class="key sizes"><i style="--d: 15px"></i><i style="--d: 21px">5</i></i>Quake magnitude</p>
-        <p class="item"><i class="key"><i class="dot network">?</i></i>Not measured yet</p>
-        <p class="item"><i class="key"><i class="dot possible"></i></i>Possible shaking</p>
-        <label class="item toggle"><i class="key"><i class="line"></i></i>Active faults <input type="checkbox" role="switch" id="show-faults" /></label>
-      </section>
+    <details id="menu" open>
+      <summary class="panel">Menu</summary>
+      <div class="stack">
+      <div class="panel box">
       <section aria-labelledby="menu-data">
         <h2 id="menu-data">Data</h2>
         <label class="item toggle"><i class="key"><i class="dot small"></i></i>Home sensors <input type="checkbox" role="switch" id="show-home" checked /></label>
         <label class="item toggle"><i class="key"><i class="triangle"></i></i>Government sensors <input type="checkbox" role="switch" id="show-gov" checked /></label>
-        <div id="ramp-key"><span>Still</span><i class="ramp"></i><span>Strong</span></div>
+        <label class="item toggle"><i class="key"><i class="line"></i></i>Active faults <input type="checkbox" role="switch" id="show-faults" /></label>
         <details class="fold">
           <summary>Live feeds <span id="feeds-state"></span></summary>
           <ul id="feeds"></ul>
@@ -89,6 +84,16 @@
         <a class="item" href="./about.html">How Tremor works</a>
         <a class="item" href="./history.html">History of sensors</a>
       </section>
+      </div>
+      <section class="panel box" aria-labelledby="menu-legend">
+        <h2 id="menu-legend">Legend</h2>
+        <p class="item"><i class="key sizes"><i style="--d: 15px"></i><i style="--d: 21px">5</i></i>Quake magnitude</p>
+        <p class="item"><i class="key"><i class="dot network">?</i></i>Not measured yet</p>
+        <p class="item"><i class="key"><i class="dot possible"></i></i>Possible shaking</p>
+        <p class="ramp-title">Movement at a sensor</p>
+        <div id="ramp-key"><span>Still</span><i class="ramp"></i><span>Strong</span></div>
+      </section>
+      </div>
     </details>
 
     <fieldset class="panel" id="basemaps">

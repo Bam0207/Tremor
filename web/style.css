@@ -91,11 +91,15 @@ time { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; 
 .trace path { fill: none; stroke: var(--network); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .notice { padding: 12px 14px; border-bottom: 1px solid var(--line); border-left: 4px solid var(--official); }
 
-#menu { right: 12px; top: 12px; width: 250px; padding: 0 16px; font-size: 14px; max-height: calc(100dvh - 210px); overflow: auto; }
+#menu { position: absolute; right: 12px; top: 12px; width: 250px; font-size: 14px; }
 #menu > summary { display: none; }
-#menu section { padding: 13px 0; }
+.stack { display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 170px); }
+.box { position: static; padding: 0 16px; flex: none; }
+.box:first-child { flex: 0 1 auto; min-height: 120px; overflow: auto; }
+#menu section { padding-block: 13px; }
 #menu section + section { border-top: 1px solid var(--line); }
-#menu h2 { font-family: "Archivo Variable", "Avenir Next", system-ui, sans-serif; font-size: 12px; font-weight: 800; font-stretch: 112%; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); margin-bottom: 6px; }
+#menu h2 { font-family: "Archivo Variable", "Avenir Next", system-ui, sans-serif; font-size: 15px; font-weight: 800; font-stretch: 112%; letter-spacing: 0.05em; line-height: 1.3; text-align: center; text-transform: uppercase; margin-bottom: 7px; }
+.ramp-title { margin-top: 6px; font-size: 13px; color: var(--soft); }
 .item { display: flex; align-items: center; gap: 10px; min-height: 30px; }
 a.item { color: inherit; text-decoration: none; }
 a.item::after { content: "→"; margin-left: auto; color: var(--soft); }
@@ -171,13 +175,15 @@ a.item:hover { text-decoration: underline; text-underline-offset: 3px; }
   #masthead { left: 12px; right: 98px; transform: none; padding: 6px 10px 8px; }
   h1 { font-size: 27px; }
   #summary { font-size: 13px; }
-  #menu:not([open]) { width: 78px; height: 66px; padding: 0; overflow: hidden; }
-  #menu > summary { display: grid; place-items: center; height: 64px; font-weight: 600; cursor: pointer; list-style: none; }
+  #menu { width: auto; }
+  #menu[open] { z-index: 4; width: 252px; }
+  #menu > summary { position: static; display: grid; place-items: center; width: 74px; height: 66px; margin-left: auto; font-weight: 600; cursor: pointer; list-style: none; }
   #menu > summary::-webkit-details-marker { display: none; }
-  #menu[open] { z-index: 4; background: var(--page); width: 252px; max-height: calc(100dvh - var(--bar, 90px) - 24px); }
-  #menu[open] > summary { height: 44px; justify-content: end; }
+  #menu[open] > summary { height: 40px; margin-bottom: 8px; font-size: 0; background: var(--page); }
   #menu[open] > summary::after { content: "×"; font-size: 22px; line-height: 1; }
-  #menu[open] > summary { font-size: 0; }
+  .stack { max-height: calc(100dvh - var(--bar, 90px) - 78px); overflow: auto; }
+  .box { background: var(--page); }
+  .box:first-child { flex: none; overflow: visible; }
   body { --side-h: 27dvh; }
   body:has(.card), body:has(#detail:not([hidden])), body:has(#options:not([hidden])) { --side-h: 46dvh; }
   #side { top: auto; bottom: calc(var(--bar, 90px) - 1px); left: 0; width: 100%; max-height: var(--side-h); border-radius: 14px 14px 0 0; }

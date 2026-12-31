@@ -14,8 +14,8 @@ html:has(.history) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 #sim { display: block; width: 100%; height: 330px; margin: 24px 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); cursor: grab; touch-action: pan-y; }
 #sim:active { cursor: grabbing; }
 .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
-#quake, .go { display: inline-block; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--official); color: var(--on-marker) !important; font-size: 16px; font-weight: 700; text-decoration: none; }
-#quake:hover, .go:hover { filter: brightness(1.1); }
+#quake, #hint, .go { display: inline-block; padding: 10px 20px; border: 0; border-radius: 10px; background: var(--official); color: var(--on-marker) !important; font-size: 16px; font-weight: 700; text-decoration: none; }
+#quake:hover, #hint:hover, .go:hover { filter: brightness(1.1); }
 .controls fieldset { display: flex; margin: 0; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .controls legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .controls input { position: absolute; opacity: 0; }
@@ -37,7 +37,6 @@ html:has(.history) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .spine .ink { stroke: var(--official); stroke-dasharray: 1; stroke-dashoffset: 1; }
 .moment { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 130px; align-items: center; padding: 56px 0; }
 .moment:nth-child(odd) .text { order: 2; }
-.moment.plain:nth-child(odd) .text { grid-column: 2; }
 .moment h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; margin-bottom: 10px; text-wrap: balance; }
 .moment .text p + p { margin-top: 12px; }
 .moment .year { font-size: clamp(46px, 7vw, 84px); line-height: 1; color: var(--official); font-variant-numeric: tabular-nums; }
@@ -46,7 +45,7 @@ html:has(.history) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 figure { margin: 0; }
 .photo { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; }
 .photo img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; transition: transform 0.5s; }
-.photo img:not([src*="zhang"], [src*="mems"]) { object-fit: cover; }
+.photo img:not([src*="zhang"], [src*="mems"], [src*="palmieri"], [src*="first"]) { object-fit: cover; }
 .photo:hover img { transform: scale(1.03); }
 figcaption { margin-top: 9px; font-size: 14px; line-height: 1.45; }
 figcaption small { display: block; font-size: 13px; color: var(--soft); }
@@ -77,3 +76,52 @@ figcaption small { display: block; font-size: 13px; color: var(--soft); }
 
 /* Shows the instrument and leaves out the clutter above it. */
 .photo img[src*="wiechert"] { aspect-ratio: 1.02; object-position: 50% 100%; }
+
+#find { margin-top: 90px; max-width: 980px; }
+.lab > p + p { margin-top: 10px; }
+.how { font-weight: 600; }
+.hunt { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin: 24px 0 16px; text-align: left; }
+#field { display: block; width: 100%; height: 400px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); cursor: crosshair; touch-action: none; }
+.records { display: grid; gap: 14px; }
+.records div { position: relative; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.records div.match { border-color: var(--network); box-shadow: inset 0 0 0 1px var(--network); }
+.records b { position: absolute; left: 12px; top: 7px; font-size: 15px; }
+.records span { position: absolute; right: 12px; top: 8px; font-size: 13px; color: var(--soft); }
+.records .match span { color: var(--network); font-weight: 600; }
+.records canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.controls .quiet { padding: 10px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-size: 16px; font-weight: 600; }
+#find-note { min-height: 3.2em; margin-top: 14px; }
+
+.people { max-width: 980px; margin: 90px auto 0; padding: 0 20px; text-align: center; scroll-margin-top: 30px; }
+.people h2 { font-size: clamp(27px, 4vw, 38px); line-height: 1.15; margin-bottom: 10px; }
+.people > p { max-width: 60ch; margin-inline: auto; text-wrap: pretty; }
+.faces { display: flex; justify-content: safe center; gap: 8px; margin: 26px -20px 22px; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.faces button { flex: none; width: 104px; padding: 8px 4px; border: 0; border-radius: 12px; background: none; font-size: 15px; font-weight: 600; color: var(--soft); }
+.faces button:hover { background: var(--hover); }
+.faces [aria-selected="true"] { color: var(--ink); }
+.face { display: grid; place-items: center; width: 78px; height: 78px; margin: 0 auto 7px; border-radius: 50%; overflow: hidden; font-style: normal; background: var(--official); color: var(--on-marker); font-size: 26px; box-shadow: 0 0 0 1px var(--line); transition: scale 0.2s; }
+.face img { width: 100%; height: 100%; object-fit: cover; }
+.face.west img { scale: 2.6; transform-origin: 54% 45%; } .face.waverly img { scale: 2.2; transform-origin: 62% 32%; } .face.tharp img { scale: 1.3; transform-origin: 62% 20%; }
+.faces [aria-selected="true"] .face { box-shadow: 0 0 0 3px var(--page), 0 0 0 6px var(--official); }
+.people article { display: grid; grid-template-columns: 0.8fr 1fr; align-items: stretch; min-height: 410px; text-align: left; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--panel); }
+.people article > img { width: 100%; height: 100%; max-height: 470px; object-fit: cover; }
+.people article > div:last-child { padding: 30px 32px; align-self: center; }
+.people h3 { font-size: clamp(27px, 3.4vw, 36px); line-height: 1.1; }
+.dates { color: var(--soft); margin: 4px 0 16px; }
+.people h4 { font-size: 20px; line-height: 1.3; margin-bottom: 6px; color: var(--official); }
+.people small { display: block; margin-top: 16px; font-size: 13px; line-height: 1.45; color: var(--soft); }
+.people small a { color: inherit; }
+.initials { display: grid; place-items: center; font-size: 110px; color: var(--on-marker); background: var(--official); }
+.sources { margin-top: 80px; }
+@media (max-width: 760px) {
+  .hunt { grid-template-columns: 1fr; }
+  #field { height: 290px; }
+  .records { gap: 8px; }
+  .records div { height: 82px; }
+  .people article { display: block; }
+  .people article > img, .initials { height: 300px; }
+  .people article > div:last-child { padding: 22px 20px; }
+  .faces { justify-content: flex-start; }
+  .faces button { width: 88px; }
+  .face { width: 66px; height: 66px; }
+}
