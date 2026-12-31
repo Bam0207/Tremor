@@ -142,7 +142,7 @@ export class Intro {
     this.pointer.energy *= 0.965;
 
     const top = h * 0.75;
-    const gap = (h - 52 - top) / (ROWS - 1);
+    const gap = (h - 74 - top) / (ROWS - 1);
     const tall = Math.min(52, h * 0.065);
     const step = w / SAMPLES;
     const slide = still.matches ? 1 : Math.min(1, (now - this.lastSecond) / 1000);
