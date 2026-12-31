@@ -2,9 +2,6 @@
 .history a { color: var(--network); text-underline-offset: 3px; }
 html:has(.history) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .hero { padding: 22px 24px clamp(48px, 9vw, 96px); text-align: center; color: #fff; background: radial-gradient(110% 90% at 50% 115%, #b8401f, #5a2219 48%, transparent 78%), #1c1d20; }
-.hero nav { display: flex; justify-content: center; gap: 26px; font-size: 15px; font-weight: 600; }
-.hero nav a { color: #fff; text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
-.hero nav a:hover, .hero nav a[aria-current] { border-color: #ff8a5c; }
 .hero h1 { font-size: clamp(38px, 7vw, 82px); line-height: 1.02; max-width: 13ch; margin: clamp(44px, 8vw, 90px) auto 20px; text-wrap: balance; }
 .hero p { font-size: clamp(17px, 2vw, 21px); color: #ffe3d8; text-wrap: balance; }
 

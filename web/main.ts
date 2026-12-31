@@ -329,6 +329,7 @@ function deselect(): void {
 
 function select(kind: "quake" | "station" | "fault", id: string): void {
   selected = { kind, id };
+  if (narrow.matches) openTool(null); // the details open underneath
   const q = kind === "quake" && quakes.get(id);
   if (q) map.focus(bestReport(q).lon, bestReport(q).lat, 6);
   drawDetail();
@@ -397,7 +398,7 @@ function considerQuake(q: Quake): void {
 function drawAlerts(): void {
   const permission = "Notification" in window ? Notification.permission : "denied";
   const ready = settings.enabled && settings.lat !== null && permission === "granted";
-  $("alerts-state").textContent = ready ? "On" : "Off";
+  $("alerts-title").textContent = ready ? "Alerts near me: on" : "Alerts near me: off";
   $<HTMLInputElement>("alert-enabled").checked = settings.enabled;
   $<HTMLSelectElement>("alert-radius").value = String(settings.radiusKm);
   $<HTMLSelectElement>("alert-mag").value = String(settings.minMag);
@@ -501,18 +502,35 @@ $("min-mag").oninput = (e) => {
 // The list sits above the basemap buttons, whatever their height.
 new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${$("basemaps").offsetHeight}px`)).observe($("basemaps"));
 
-// Phones have no room to keep the menu open, so there it folds.
+// ---------- the bar on the right ----------
+
+const tools = [...document.querySelectorAll<HTMLButtonElement>("#tools button")];
+const drawerOf = (b: HTMLButtonElement) => $(b.getAttribute("aria-controls")!);
+
+/** Opens one tool's panel and closes the others. With null, closes them all. */
+function openTool(tool: HTMLButtonElement | null): void {
+  for (const b of tools) {
+    b.setAttribute("aria-expanded", String(b === tool));
+    drawerOf(b).hidden = b !== tool;
+  }
+}
+for (const b of tools) {
+  b.onclick = () => openTool(b.getAttribute("aria-expanded") === "true" ? null : b);
+  drawerOf(b).onkeydown = (e) => {
+    if (e.key !== "Escape") return;
+    openTool(null);
+    b.focus();
+  };
+}
+
+// Phones have no room for the basemap buttons on the map, so there they sit in Layers.
 const narrow = matchMedia("(max-width: 960px)");
-const menuTitle = $("menu").querySelector("summary")!;
-const foldMenu = () => {
-  $<HTMLDetailsElement>("menu").open = !narrow.matches;
-  menuTitle.tabIndex = narrow.matches ? 0 : -1;
+const placeBasemaps = () => {
+  if (narrow.matches) $("layers-title").after($("basemaps"));
+  else $("layers").before($("basemaps"));
 };
-narrow.onchange = foldMenu;
-foldMenu();
-menuTitle.onclick = (e) => {
-  if (!narrow.matches) e.preventDefault();
-};
+narrow.onchange = placeBasemaps;
+placeBasemaps();
 
 // ---------- opening screen ----------
 

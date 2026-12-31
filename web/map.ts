@@ -361,7 +361,7 @@ export class LiveMap {
     const { clientWidth, clientHeight } = this.gl.getContainer();
     const narrow = clientWidth <= 960;
     this.gl.fitBounds([[w.lon - east, Math.max(-84, w.lat - north)], [w.lon + east, Math.min(84, w.lat + north)]], {
-      padding: narrow ? { top: clientHeight * 0.18, bottom: clientHeight * 0.36, left: 10, right: 10 } : { top: 95, bottom: 70, left: 60, right: 60 },
+      padding: narrow ? { top: clientHeight * 0.18, bottom: clientHeight * 0.36, left: 10, right: 10 } : { top: 95, bottom: 70, left: 60, right: 144 },
       duration: reduced ? 0 : 1400,
     });
     const waiting = this.data.stations!.features

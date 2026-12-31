@@ -10,8 +10,14 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body class="about">
+    <div id="rail">
+      <nav aria-label="Pages">
+        <a href="./index.html#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/></svg>Map</a>
+        <a href="./history.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8"/></svg>History</a>
+        <a href="./about.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.1"/></svg>About</a>
+      </nav>
+    </div>
     <main>
-      <nav class="pages" aria-label="Pages"><a href="./index.html#map">Map</a><a href="./history.html">History</a><a href="./about.html" aria-current="page">About</a></nav>
       <h1>About Tremor</h1>
       <p class="lead">A live map that puts earthquake sensors in people's homes next to government sensors and official reports.</p>
 
@@ -27,7 +33,7 @@
         <li><strong>A question mark</strong> means at least three home sensors agreed on a quake that no agency has measured yet.</li>
         <li><strong>Small dots</strong> are home sensors. Owners choose the location shown, so it is approximate.</li>
         <li><strong>Small triangles</strong> are government and university sensors. Both kinds change color as the ground moves.</li>
-        <li><strong>Orange lines</strong> are active faults, shown on the dark basemap or with the switch in the menu.</li>
+        <li><strong>Orange lines</strong> are active faults, shown on the dark basemap or with the switch under Layers.</li>
         <li><strong>Point at or select anything</strong> for details. Options, under the quake list, can hide smaller quakes.</li>
         <li><strong>Watch the waves spread</strong>, in a quake's details, replays how its shaking moved outward. It is a simplified animation that uses typical wave speeds.</li>
         <li><strong>Select a quake</strong> to see its size, where the data came from, which other sources reported it and when each report reached Tremor. Reports from before you opened the map, or before its server started, have no time.</li>
