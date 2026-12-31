@@ -1,6 +1,6 @@
 /** The opening screen: live sensor traces that react to touch, behind a wordmark that does too. */
 
-const ROWS = 24;
+const ROWS = 16;
 const SAMPLES = 60; // seconds of movement across the screen
 const WAVE_PX_S = 900;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,8 +19,8 @@ interface Shock {
 
 const middle = (v: readonly number[]) => v.toSorted((a, b) => a - b)[v.length >> 1] ?? 0;
 
-/** How far above a sensor's own normal each second was, from 0 to 1. Sites differ a thousandfold, so raw values can't share a scale. */
-const height = (row: Row, v: number) => Math.min(1, Math.max(0, Math.log2(Math.max(v, 1e-6) / row.normal)) / 4.5);
+/** How far above a sensor's own normal each second was, from 0 to 1. Anything under twice normal stays flat. Sites differ a thousandfold, so raw values can't share a scale. */
+const height = (row: Row, v: number) => Math.min(1, Math.max(0, Math.log2(Math.max(v, 1e-6) / row.normal) - 1) / 5);
 
 export class Intro {
   private el: HTMLElement;
@@ -64,7 +64,7 @@ export class Intro {
     };
     el.onpointermove = (e) => {
       const p = this.pointer;
-      if (p.x > -1e3) p.energy = Math.min(1, p.energy + Math.hypot(e.clientX - p.x, e.clientY - p.y) / 260);
+      if (p.x > -1e3) p.energy = Math.min(1, p.energy + Math.hypot(e.clientX - p.x, e.clientY - p.y) / 700);
       [p.x, p.y] = [e.clientX, e.clientY];
     };
     el.onpointerleave = () => (this.pointer.x = -1e4);
@@ -103,7 +103,7 @@ export class Intro {
     }
     this.lastSecond = performance.now();
     const live = this.rows.filter(Boolean).length;
-    if (live) this.note.textContent = `Each line is one of ${sensors.toLocaleString("en-US")} real sensors, moving right now. Press anywhere to start a tremor of your own.`;
+    if (live) this.note.textContent = `Each line is one of ${sensors.toLocaleString("en-US")} real sensors, moving right now.`;
   }
 
   private push(x: number, y: number, now: number): number {
@@ -130,12 +130,12 @@ export class Intro {
     this.shocks = this.shocks.filter((s) => now - s.start < 4000);
     this.pointer.energy *= 0.965;
 
-    const top = h * 0.56;
-    const gap = (h - 64 - top) / (ROWS - 1);
-    const tall = Math.min(110, h * 0.13);
+    const top = h * 0.75;
+    const gap = (h - 52 - top) / (ROWS - 1);
+    const tall = Math.min(52, h * 0.065);
     const step = w / SAMPLES;
     const slide = still.matches ? 1 : Math.min(1, (now - this.lastSecond) / 1000);
-    c.lineWidth = 1.4;
+    c.lineWidth = 1.1;
     c.lineJoin = "round";
     for (let i = 0; i < ROWS; i++) {
       const y = top + i * gap;
@@ -148,10 +148,10 @@ export class Intro {
         const k = Math.floor(at);
         const f = (1 - Math.cos((at - k) * Math.PI)) / 2;
         const value = (heights[k] ?? 0) * (1 - f) + (heights[k + 1] ?? 0) * f;
-        c.lineTo(x, y - value * tall + this.push(x, y, now) * 34);
+        c.lineTo(x, y - value * tall + this.push(x, y, now) * 13);
       }
       const depth = i / (ROWS - 1);
-      c.strokeStyle = `rgb(255 ${Math.round(236 - depth * 122)} ${Math.round(226 - depth * 160)} / ${0.28 + depth * 0.62})`;
+      c.strokeStyle = `rgb(255 ${Math.round(236 - depth * 122)} ${Math.round(226 - depth * 160)} / ${0.14 + depth * 0.36})`;
       c.stroke();
       // Hide the lines behind this one, so the rows stack like hills.
       c.lineTo(w + 6, h);
@@ -166,8 +166,8 @@ export class Intro {
         const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
         const target = Math.exp(-((Math.hypot(x - this.pointer.x, (y - this.pointer.y) * 1.3) / 190) ** 2));
         l.near += (target - l.near) * 0.12;
-        l.el.style.fontVariationSettings = `"wdth" ${(96 + l.near * 29).toFixed(1)}, "wght" ${(780 + l.near * 120).toFixed(0)}`;
-        l.el.style.transform = `translateY(${(this.push(x, y, now) * 26).toFixed(1)}px)`;
+        l.el.style.fontVariationSettings = `"wdth" ${(96 + l.near * 16).toFixed(1)}, "wght" ${(780 + l.near * 70).toFixed(0)}`;
+        l.el.style.transform = `translateY(${(this.push(x, y, now) * 9).toFixed(1)}px)`;
       }
     }
     if (still.matches) setTimeout(() => requestAnimationFrame(this.frame), 1000);

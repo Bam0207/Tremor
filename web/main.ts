@@ -69,8 +69,9 @@ let selectedFault: Fault | null = null;
 let minMag = 0;
 
 const BASEMAPS: readonly string[] = ["terrain", "light", "dark"] satisfies Basemap[];
-const savedBasemap = localStorage.getItem("tremor.basemap") ?? "";
-const basemap = (BASEMAPS.includes(savedBasemap) ? savedBasemap : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "terrain") as Basemap;
+// Opens dark with faults. "tremor.map" replaces an older key, so choices made before that became the default don't count.
+const savedBasemap = localStorage.getItem("tremor.map") ?? "";
+const basemap = (BASEMAPS.includes(savedBasemap) ? savedBasemap : "dark") as Basemap;
 const setTheme = (b: Basemap) => (document.documentElement.dataset.theme = b === "dark" ? "dark" : "light");
 setTheme(basemap); // before the map reads its colours
 
@@ -169,29 +170,28 @@ function drawList(): void {
     return el("li", "", b);
   });
   const all = recent();
-  for (const q of showAll ? all : all.slice(0, SHORT_LIST)) {
+  const isOpen = (q: Quake) => selected?.kind === "quake" && selected.id === q.id;
+  for (const q of all.filter((q, i) => showAll || i < SHORT_LIST || isOpen(q))) {
     const r = bestReport(q);
     const level = levelOf(q);
     const text = el("span", "", el("span", "place", placeOf(q)));
-    const first = firstText(q);
-    const sub = LEVEL_TEXT[level] || first;
-    if (sub) text.append(el("span", "sub", sub));
+    if (LEVEL_TEXT[level]) text.append(el("span", "sub", LEVEL_TEXT[level]));
     const b = el("button", "", el("span", `mag ${level}-text`, magText(r)), text, el("time", "", ago(r.originMs)));
-    b.onclick = () => select("quake", q.id);
-    rows.push(el("li", "", b));
-  }
-  if (all.length > SHORT_LIST) {
-    const more = el("button", "more", showAll ? "Show fewer" : `Show all ${all.length}`);
-    more.setAttribute("aria-expanded", String(showAll));
-    more.onclick = () => {
-      showAll = !showAll;
-      drawList();
-      $("list").querySelector<HTMLElement>(".more")?.focus();
-    };
-    rows.push(el("li", "", more));
+    b.dataset.key = q.id;
+    b.setAttribute("aria-expanded", String(isOpen(q)));
+    b.onclick = () => (isOpen(q) ? deselect() : select("quake", q.id));
+    rows.push(el("li", isOpen(q) ? "open" : "", b, ...(isOpen(q) ? [quakeCard(q)] : [])));
   }
   if (!rows.length && online) rows.push(el("li", "empty", minMag ? `No quakes of ${minMag} or more in the past hour.` : "No quakes reported in the past hour."));
-  $("list").replaceChildren(...rows);
+  const list = $("list");
+  // Redrawing replaces the buttons, so give keyboard focus back to the same one.
+  const focused = list.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.key : undefined;
+  list.replaceChildren(...rows);
+  if (focused) list.querySelector<HTMLElement>(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+  const more = $("more");
+  more.hidden = all.length <= SHORT_LIST;
+  more.textContent = showAll ? "Show fewer" : `Show all ${all.length}`;
+  more.setAttribute("aria-expanded", String(showAll));
 }
 
 /** "Home sensors 3 min 20 s before USGS", only when Tremor saw both arrive live. */
@@ -204,50 +204,46 @@ function firstText(q: Quake): string {
   return lead > 0 ? `Home sensors ${duration(lead)} before ${nameOf(agency)}` : `${nameOf(agency)} ${duration(-lead)} before home sensors`;
 }
 
-/** Position on a log scale from 1 second to 1 hour after the quake began. */
-const along = (ms: number) => Math.min(1, Math.max(0, Math.log(Math.max(1, ms / 1000)) / Math.log(3600))) * 100;
+/** What a quake of this size usually means for people nearby. Depth and distance change it a lot. */
+function sizeWords(mag: number | null): string {
+  if (mag === null) return "No agency has measured its size yet.";
+  if (mag < 2.5) return "Usually too small to feel.";
+  if (mag < 5.5) return "Often felt. Usually causes little or no damage.";
+  if (mag < 6) return "Can cause slight damage to buildings.";
+  if (mag < 7) return "Can cause a lot of damage in populated areas.";
+  if (mag < 8) return "A major quake. Can cause serious damage.";
+  return "A great quake. Can destroy communities near the center.";
+}
 
-function quakeDetail(q: Quake): Node[] {
+/** Opens beneath a quake in the list: its size, who reported it and who else saw it. */
+function quakeCard(q: Quake): HTMLElement {
   const best = bestReport(q);
   const level = levelOf(q);
-  const facts = [ago(best.originMs)];
+  const facts: string[] = [];
   if (best.depthKm !== null) facts.push(`${Math.round(best.depthKm)} km deep`);
   if (settings.lat !== null && settings.lon !== null) facts.push(`${Math.round(distanceKm(settings.lat, settings.lon, best.lat, best.lon))} km from you`);
 
-  const arrivals = [
-    ...(q.shaking ? [{ cls: "possible", label: document.createTextNode("Tremor: possible shaking") as Node, mag: "", at: q.shaking.detectedMs as number | null }] : []),
-    ...q.reports.map((r) => ({
-      cls: isOfficial(r) ? "official" : level === "retracted" ? "retracted" : "network",
-      label: link(nameOf(r), r.url), mag: isOfficial(r) ? (r.mag === null ? "" : `M ${magText(r)}`) : r.stations ? `${r.stations} sensors` : "", at: r.receivedMs,
-    })),
-  ].sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity));
+  const row = (r: Report) => el("li", "", el("span", "", link(nameOf(r), r.url)),
+    el("b", "", r.mag !== null && isOfficial(r) ? `M ${magText(r)}` : r.stations ? `${r.stations} sensors` : ""),
+    el("span", "sub", r.receivedMs === null ? "Reported before Tremor was watching" : `Arrived ${duration(r.receivedMs - best.originMs)} after the quake`));
+  const others = q.reports.filter((r) => r !== best).sort((a, b) => (a.receivedMs ?? Infinity) - (b.receivedMs ?? Infinity));
 
-  const strip = el("div", "arrivals");
-  strip.setAttribute("aria-hidden", "true");
-  for (const [ms, text] of [[1000, "Quake starts"], [60_000, "1 min"], [600_000, "10 min"]] as const) {
-    const s = el("span", "", text);
-    s.style.left = `${along(ms)}%`;
-    strip.append(s);
-  }
-  for (const a of arrivals) {
-    if (a.at === null) continue;
-    const dot = el("i", `dot ${a.cls}`);
-    dot.style.left = `${along(a.at - best.originMs)}%`;
-    strip.append(dot);
-  }
-
-  const reports = el("ul", "reports", ...arrivals.map((a) => el("li", "", el("i", `dot ${a.cls}`),
-    el("span", "", a.label, el("br"), el("span", "sub", a.at === null ? "Arrival time not recorded" : `Reached Tremor after ${duration(a.at - best.originMs)}`)),
-    el("b", "", a.mag))));
-  const nodes: Node[] = [el("p", "sub", facts.join(", "))];
-  if (LEVEL_TEXT[level]) nodes.push(el("p", `sub ${level}-text`, LEVEL_TEXT[level]));
-  if (arrivals.some((a) => a.at !== null)) nodes.push(strip);
-  nodes.push(reports);
-  const play = el("button", "play", wavesFor === q.id ? "Stop" : "Watch the waves spread");
+  const play = el("button", "play", wavesFor === q.id ? "Stop the replay" : "Watch the waves spread");
+  play.dataset.key = `play ${q.id}`;
   play.onclick = () => toggleWaves(q);
-  nodes.push(play);
-  if (wavesFor === q.id) nodes.push(el("p", "sub", waveNote));
-  return nodes;
+
+  const card = el("div", "card",
+    el("h3", "", "Size"),
+    el("p", "", best.mag === null ? sizeWords(null) : `Magnitude ${magText(best)}. ${sizeWords(best.mag)}`),
+    ...(facts.length ? [el("p", "sub", facts.join(", "))] : []),
+    el("h3", "", "Data source"), el("ul", "reports", row(best)),
+    el("h3", "", "Also reported by"),
+    others.length ? el("ul", "reports", ...others.map(row)) : el("p", "sub", level === "retracted" ? "No one. The home sensors withdrew it." : "No other source yet."));
+  const first = firstText(q);
+  if (first && first !== "Also detected by home sensors") card.append(el("p", "network-text first", first));
+  card.append(play);
+  if (wavesFor === q.id) card.append(el("p", "sub", waveNote));
+  return card;
 }
 
 /** Typical speeds in the crust, km/s. Real waves speed up with depth and vary by region. */
@@ -270,10 +266,10 @@ function toggleWaves(q: Quake): void {
     waveNote = `A simplified replay at ${speedUp} times real speed. The fast P wave (orange) arrives first, then the stronger S wave (red). Sensors light up as the P wave passes.`;
     map.playWaves({ lon: r.lon, lat: r.lat, reachKm, p: P_SPEED * speedUp, s: S_SPEED * speedUp }, () => {
       wavesFor = null;
-      drawDetail();
+      drawList();
     });
   }
-  drawDetail();
+  drawList();
 }
 
 function stationDetail(s: Station): Node[] {
@@ -305,29 +301,30 @@ function stationDetail(s: Station): Node[] {
   ];
 }
 
+/** Sensors and faults open at the top of the panel. Quakes open beneath their own row instead. */
 function drawDetail(): void {
   const box = $("detail");
-  const q = selected?.kind === "quake" ? quakes.get(selected.id) : undefined;
   const s = selected?.kind === "station" ? stations.get(selected.id) : undefined;
   const f = selected?.kind === "fault" ? selectedFault : null;
-  if (!q && !s && !f) {
-    selected = null;
+  if (!s && !f) {
     box.hidden = true;
     return;
   }
   const close = el("button", "close", "×");
   close.setAttribute("aria-label", "Close");
-  close.onclick = () => {
-    selected = null;
-    drawDetail();
-    drawMap();
-  };
-  const best = q && bestReport(q);
-  const title = q ? `${best!.mag === null ? "" : `M ${magText(best!)}, `}${placeOf(q)}` : s ? stationName(s) : f!.name ?? "Unnamed fault";
+  close.onclick = deselect;
   const hadFocus = box.contains(document.activeElement);
-  box.replaceChildren(el("header", "", el("h2", "", title), close), ...(q ? quakeDetail(q) : s ? stationDetail(s) : [el("p", "sub", SLIP[f!.slip?.split(/[-_]/)[0] ?? ""] ?? "How this fault moves isn't recorded.")]));
+  box.replaceChildren(el("header", "", el("h2", "", s ? stationName(s) : f!.name ?? "Unnamed fault"), close),
+    ...(s ? stationDetail(s) : [el("p", "sub", SLIP[f!.slip?.split(/[-_]/)[0] ?? ""] ?? "How this fault moves isn't recorded.")]));
   box.hidden = false;
   if (hadFocus) close.focus();
+}
+
+function deselect(): void {
+  selected = null;
+  drawDetail();
+  drawList();
+  drawMap();
 }
 
 function select(kind: "quake" | "station" | "fault", id: string): void {
@@ -335,8 +332,10 @@ function select(kind: "quake" | "station" | "fault", id: string): void {
   const q = kind === "quake" && quakes.get(id);
   if (q) map.focus(bestReport(q).lon, bestReport(q).lat, 6);
   drawDetail();
+  drawList();
   drawMap();
-  $("side-scroll").scrollTop = 0;
+  if (q) $("list").querySelector(".open")?.scrollIntoView({ block: "nearest" });
+  else $("side-scroll").scrollTop = 0;
 }
 
 function drawNotices(): void {
@@ -347,6 +346,7 @@ function drawNotices(): void {
 function drawFeeds(): void {
   const label: Record<string, string> = { Tsunami: "US tsunami notices" };
   $("feeds").replaceChildren(...feeds.map((f) => el("li", "", el("i", `dot ${f.connected ? "network" : "retracted"}`), `${label[f.name] ?? f.name}: ${f.connected ? "connected" : "reconnecting"}`)));
+  $("feeds-state").textContent = `${feeds.filter((f) => f.connected).length} of ${feeds.length}`;
 }
 
 function drawAll(): void {
@@ -397,7 +397,7 @@ function considerQuake(q: Quake): void {
 function drawAlerts(): void {
   const permission = "Notification" in window ? Notification.permission : "denied";
   const ready = settings.enabled && settings.lat !== null && permission === "granted";
-  $("alerts-button").textContent = ready ? "Alerts on" : "Alerts off";
+  $("alerts-state").textContent = ready ? "On" : "Off";
   $<HTMLInputElement>("alert-enabled").checked = settings.enabled;
   $<HTMLSelectElement>("alert-radius").value = String(settings.radiusKm);
   $<HTMLSelectElement>("alert-mag").value = String(settings.minMag);
@@ -451,15 +451,6 @@ $("alert-test").onclick = async () => {
   show("Tremor test", "This is only a test. There is no earthquake.", "test");
 };
 
-for (const name of ["layers", "alerts"]) {
-  $(`${name}-button`).onclick = () => {
-    for (const other of ["layers", "alerts"]) {
-      const open = other === name && $(other).hidden;
-      $(other).hidden = !open;
-      $(`${other}-button`).setAttribute("aria-expanded", String(open));
-    }
-  };
-}
 $("show-home").onchange = (e) => map.show("home", (e.target as HTMLInputElement).checked);
 $("show-gov").onchange = (e) => map.show("gov", (e.target as HTMLInputElement).checked);
 $("show-faults").onchange = (e) => showFaults((e.target as HTMLInputElement).checked);
@@ -468,7 +459,6 @@ $("show-faults").onchange = (e) => showFaults((e.target as HTMLInputElement).che
 
 function showFaults(on: boolean): void {
   $<HTMLInputElement>("show-faults").checked = on;
-  $("fault-key").hidden = !on;
   map.show("faults", on);
 }
 showFaults(basemap === "dark");
@@ -477,7 +467,7 @@ for (const input of document.querySelectorAll<HTMLInputElement>("input[name=base
   input.checked = input.value === basemap;
   input.onchange = () => {
     const chosen = input.value as Basemap;
-    localStorage.setItem("tremor.basemap", chosen);
+    localStorage.setItem("tremor.map", chosen);
     setTheme(chosen);
     showFaults(chosen === "dark");
     map.setBasemap(chosen);
@@ -490,9 +480,20 @@ $("follow").onchange = (e) => {
   localStorage.setItem("tremor.follow", following ? "1" : "0");
 };
 
+$("more").onclick = () => {
+  showAll = !showAll;
+  drawList();
+};
+$("options-button").onclick = () => {
+  const open = $("options").hidden;
+  $("options").hidden = !open;
+  $("options-button").setAttribute("aria-expanded", String(open));
+};
+
 $("min-mag").oninput = (e) => {
   minMag = Number((e.target as HTMLInputElement).value);
   $("min-mag-text").textContent = minMag ? `${minMag.toFixed(1)}+` : "All";
+  $("options-button").textContent = minMag ? `Options (${minMag.toFixed(1)}+)` : "Options";
   drawList();
   drawMap();
 };
@@ -500,16 +501,16 @@ $("min-mag").oninput = (e) => {
 // The list sits above the basemap buttons, whatever their height.
 new ResizeObserver(() => document.documentElement.style.setProperty("--bar", `${$("basemaps").offsetHeight}px`)).observe($("basemaps"));
 
-// Phones have no room to keep the legend open, so there it folds.
+// Phones have no room to keep the menu open, so there it folds.
 const narrow = matchMedia("(max-width: 960px)");
-const legendTitle = $("legend").querySelector("summary")!;
-const foldLegend = () => {
-  $<HTMLDetailsElement>("legend").open = !narrow.matches;
-  legendTitle.tabIndex = narrow.matches ? 0 : -1;
+const menuTitle = $("menu").querySelector("summary")!;
+const foldMenu = () => {
+  $<HTMLDetailsElement>("menu").open = !narrow.matches;
+  menuTitle.tabIndex = narrow.matches ? 0 : -1;
 };
-narrow.onchange = foldLegend;
-foldLegend();
-legendTitle.onclick = (e) => {
+narrow.onchange = foldMenu;
+foldMenu();
+menuTitle.onclick = (e) => {
   if (!narrow.matches) e.preventDefault();
 };
 
@@ -649,7 +650,6 @@ function receive(m: LiveMessage): void {
   }
   drawSummary();
   drawList();
-  if (selected?.kind === "quake") drawDetail();
   drawMap();
 }
 
@@ -683,6 +683,5 @@ if (SERVERLESS) {
 setInterval(() => {
   drawList();
   drawMap();
-  if (selected?.kind === "quake") drawDetail();
 }, 15_000);
 drawAlerts();

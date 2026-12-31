@@ -416,6 +416,8 @@ export class LiveMap {
   }
 
   focus(lon: number, lat: number, zoom: number): void {
-    this.gl.flyTo({ center: [lon, lat], zoom: Math.max(this.gl.getZoom(), zoom), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200 });
+    // On phones the list covers the lower half, so aim for the middle of what's left.
+    const offset: [number, number] = [0, innerWidth <= 960 ? -0.21 * innerHeight : 0];
+    this.gl.flyTo({ center: [lon, lat], offset, zoom: Math.max(this.gl.getZoom(), zoom), duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200 });
   }
 }
