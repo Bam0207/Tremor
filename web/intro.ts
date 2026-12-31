@@ -3,6 +3,7 @@
 const ROWS = 16;
 const SAMPLES = 60; // seconds of movement across the screen
 const WAVE_PX_S = 900;
+const RIPPLE = 0.2;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 interface Row {
@@ -19,8 +20,17 @@ interface Shock {
 
 const middle = (v: readonly number[]) => v.toSorted((a, b) => a - b)[v.length >> 1] ?? 0;
 
-/** How far above a sensor's own normal each second was, from 0 to 1. Anything under twice normal stays flat. Sites differ a thousandfold, so raw values can't share a scale. */
-const height = (row: Row, v: number) => Math.min(1, Math.max(0, Math.log2(Math.max(v, 1e-6) / row.normal) - 1) / 5);
+/**
+ * Each second's height, compared with that sensor's own normal. Sites differ a thousandfold, so raw values can't share a scale.
+ * Everyday movement, within half to twice normal, stays a small ripple. Anything stronger rises towards 1.
+ */
+function height(row: Row, v: number): number {
+  const doublings = Math.log2(Math.max(v, 1e-6) / row.normal);
+  return doublings < 1 ? RIPPLE * Math.max(-1, doublings) : RIPPLE + (1 - RIPPLE) * Math.min(1, (doublings - 1) / 5);
+}
+
+/** A slow drift, in pixels, for the parts of a line that have no readings yet. */
+const drift = (x: number, row: number, s: number) => 4.5 * Math.sin(x / 150 + s * 0.8 + row * 0.9) + 2.5 * Math.sin(x / 63 - s * 0.55 + row * 1.7);
 
 export class Intro {
   private el: HTMLElement;
@@ -100,6 +110,7 @@ export class Intro {
       if (!row) continue;
       row.values.push(pga[row.dev] ?? row.normal);
       if (row.values.length > SAMPLES + 2) row.values.shift();
+      row.normal = middle(row.values) || row.normal;
     }
     this.lastSecond = performance.now();
     const live = this.rows.filter(Boolean).length;
@@ -135,6 +146,7 @@ export class Intro {
     const tall = Math.min(52, h * 0.065);
     const step = w / SAMPLES;
     const slide = still.matches ? 1 : Math.min(1, (now - this.lastSecond) / 1000);
+    const seconds = still.matches ? 0 : now / 1000;
     c.lineWidth = 1.1;
     c.lineJoin = "round";
     for (let i = 0; i < ROWS; i++) {
@@ -148,7 +160,8 @@ export class Intro {
         const k = Math.floor(at);
         const f = (1 - Math.cos((at - k) * Math.PI)) / 2;
         const value = (heights[k] ?? 0) * (1 - f) + (heights[k + 1] ?? 0) * f;
-        c.lineTo(x, y - value * tall + this.push(x, y, now) * 13);
+        const missing = (k in heights ? 0 : 1 - f) + (k + 1 in heights ? 0 : f);
+        c.lineTo(x, y - value * tall + missing * drift(x, i, seconds) + this.push(x, y, now) * 13);
       }
       const depth = i / (ROWS - 1);
       c.strokeStyle = `rgb(255 ${Math.round(236 - depth * 122)} ${Math.round(226 - depth * 160)} / ${0.14 + depth * 0.36})`;
